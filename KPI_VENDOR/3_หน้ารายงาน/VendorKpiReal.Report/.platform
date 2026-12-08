@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "VendorKpiReal"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "74e0a0a3-a368-5564-99ae-54556c4e2cc2"
+  }
+}

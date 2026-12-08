@@ -1,0 +1,221 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "ca36c1ae88cdc4202b28",
+  "position": {
+    "x": 24,
+    "y": 2296,
+    "z": 31,
+    "height": 300,
+    "width": 500,
+    "tabOrder": 31
+  },
+  "visual": {
+    "visualType": "kpiStatusCardDBE8F112D26C49BDAB8A0248F1E54E81",
+    "query": {
+      "queryState": {
+        "breakdown": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI6_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI6_CATEGORY",
+              "nativeQueryRef": "KPI6_CATEGORY"
+            }
+          ]
+        },
+        "value": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Jobs"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Jobs",
+              "nativeQueryRef": "Jobs",
+              "displayName": "K6 จบเรื่องเงินมัดจำ"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "breakdown": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'rating'"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
+                }
+              }
+            },
+            "names": {
+              "expr": {
+                "Literal": {
+                  "Value": "'1. Settled,2. Pending'"
+                }
+              }
+            },
+            "scores": {
+              "expr": {
+                "Literal": {
+                  "Value": "'3,0'"
+                }
+              }
+            },
+            "topK": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "headline": {
+              "expr": {
+                "Literal": {
+                  "Value": "'avg'"
+                }
+              }
+            },
+            "stars": {
+              "expr": {
+                "Literal": {
+                  "Value": "'off'"
+                }
+              }
+            },
+            "goodMark": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "barColor": {
+              "expr": {
+                "Literal": {
+                  "Value": "'status'"
+                }
+              }
+            },
+            "showOutside": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "baseLabel": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Total'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "colors": [
+        {
+          "properties": {
+            "good": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#63BE7B'"
+                    }
+                  }
+                }
+              }
+            },
+            "warn": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFEB84'"
+                    }
+                  }
+                }
+              }
+            },
+            "bad": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F8696B'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'K6 จบเรื่องเงินมัดจำ คะแนนเฉลี่ยเต็ม 3 แท่งจำนวนและเปอร์เซ็นต์ต่อกลุ่ม คลิกแท่งเพื่อกรองตารางรายการงานด้านล่าง'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

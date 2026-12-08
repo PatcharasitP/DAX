@@ -1,0 +1,2152 @@
+table 'RENEW CONTRACT TASK'
+	lineageTag: c57480f1-c318-59a9-b1ae-ec9ebddc9951
+
+	/// คะแนนเฉลี่ย K1 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+	measure 'Avg KPI1' =
+			AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK',
+			    NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY], "No Data" )
+			        && NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY], "On Track" ) ), 'RENEW CONTRACT TASK'[KPI1] )
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: e9db0d1d-aa9b-550a-81f0-8a42613f96f5
+
+	/// คะแนนเฉลี่ย K2 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+	measure 'Avg KPI2' =
+			AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI2_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI2] )
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: c7fe9b00-b64e-5f42-93f8-a0193f18fed6
+
+	/// คะแนนเฉลี่ย K3 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+	measure 'Avg KPI3' =
+			AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI3 Category], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI3] )
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: b20ddba5-8501-5dac-ad1b-6b6e053e4e0c
+
+	/// คะแนนเฉลี่ย K4 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+	measure 'Avg KPI4' =
+			AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI4] )
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: bcd8ab88-d71d-510c-82df-e175cb09de89
+
+	/// คะแนนเฉลี่ย K5 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+	measure 'Avg KPI5' =
+			AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI5] )
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: a98708e3-1e74-5003-a04f-b163349bacd8
+
+	/// คะแนนเฉลี่ย K6 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+	measure 'Avg KPI6' =
+			AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI6] )
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: 76111804-c142-5bea-8472-3e32814bb702
+
+	/// คะแนนรวมเต็ม 3 (K1 25% K2 ถึง K6 ข้อละ 15% ตัวไหนไม่มีข้อมูลไม่เอาน้ำหนักมาหาร) สูตรจากไฟล์ของพี่ปอนด์
+	measure 'Vendor Score' =
+			VAR T = {
+			    ( [Avg KPI1], 0.25 ), ( [Avg KPI2], 0.15 ), ( [Avg KPI3], 0.15 ),
+			    ( [Avg KPI4], 0.15 ), ( [Avg KPI5], 0.15 ), ( [Avg KPI6], 0.15 ) }
+			RETURN
+			    DIVIDE (
+			        SUMX ( FILTER ( T, NOT ISBLANK ( [Value1] ) ), [Value1] * [Value2] ),
+			        SUMX ( FILTER ( T, NOT ISBLANK ( [Value1] ) ), [Value2] )
+			    )
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: 5aad06a2-f33a-5e34-9415-98a188dafea4
+
+	/// ตัวเลขคะแนนรวมแยกคอลัมน์ ให้อยู่ขวานอกแท่งในตารางอันดับ (ตัวเลขในแท่งทับปลายแท่ง)
+	measure 'Vendor Score Show' =
+			[Vendor Score]
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: 8e51f483-a454-5469-888b-be39a3cd6cc6
+
+	/// อันดับ Vendor ตามคะแนนรวม (เทียบ Vendor ที่ผ่านตัวกรองหน้าและปุ่มปี)
+	measure 'Vendor Rank' =
+			RANKX ( ALLSELECTED ( 'RENEW CONTRACT TASK'[Sub_New] ), [Vendor Score], , DESC, Dense )
+		formatString: 0
+		displayFolder: KpiVendor
+		lineageTag: d2577fb5-227b-5aa9-aa03-9aec5530e752
+
+	/// ป้ายงานน้อย: Vendor ที่มีงานในมุมมองนี้ไม่ถึง 30 งาน ค่าเฉลี่ยแกว่งง่าย
+	measure 'Low Volume Note' =
+			IF ( [Jobs] < 30, "งานน้อย", BLANK () )
+		displayFolder: KpiVendor
+		lineageTag: b891187e-65b2-52e1-b6ee-e8d004af3e1a
+
+	/// จำนวนงาน = นับ SAR_TASK_NO
+	measure Jobs =
+			COUNT ( 'RENEW CONTRACT TASK'[SAR_TASK_NO] )
+		formatString: #,0
+		displayFolder: KpiVendor
+		lineageTag: 14523b1f-1d59-53a5-ad89-cd10d7427f9e
+
+	/// สีของกลุ่มบนแกนเวลาและกราฟ K1 = สีแท่งในการ์ด K1 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+	measure 'K1 Color' =
+			VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY] )
+			RETURN
+			    SWITCH (
+			        g,
+			        "Completed", "#63BE7B",
+			        "Stage 3", "#CBDC81",
+			        "Stage 2", "#FDC07C",
+			        "Stage 1", "#F8696B",
+			        "Completed Early", "#63BE7B",
+			        "Completed On Time", "#B1D580",
+			        "Stage 3 - Overdue", "#FFEB84",
+			        "Stage 2 - Overdue", "#FCAA78",
+			        "Stage 1 - Overdue", "#F8696B",
+			        "Stage 1 - On Track", "#D6D6D6",
+			        "Stage 2 - On Track", "#D6D6D6",
+			        "Stage 3 - On Track", "#D6D6D6",
+			        "No Data", "#BFBFBF",
+			        "#BFBFBF"
+			    )
+		displayFolder: KpiVendor
+		lineageTag: 5b373787-1356-5d83-bec6-c93930a6a68e
+
+	/// สีของกลุ่มบนแกนเวลาและกราฟ K2 = สีแท่งในการ์ด K2 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+	measure 'K2 Color' =
+			VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI2_CATEGORY] )
+			RETURN
+			    SWITCH (
+			        g,
+			        "1. Decreased", "#63BE7B",
+			        "2. No Change", "#B1D580",
+			        "3. Within 3%", "#FFEB84",
+			        "4. Within 5%", "#FCAA78",
+			        "5. Above 5%", "#F8696B",
+			        "6. No Data", "#BFBFBF",
+			        "#BFBFBF"
+			    )
+		displayFolder: KpiVendor
+		lineageTag: 3af339ac-8288-57ae-884a-5583937a6ecc
+
+	/// สีของกลุ่มบนแกนเวลาและกราฟ K3 = สีแท่งในการ์ด K3 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+	measure 'K3 Color' =
+			VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI3 Category] )
+			RETURN
+			    SWITCH (
+			        g,
+			        "1. No Relocation Required", "#63BE7B",
+			        "2. Relocation Required", "#F8696B",
+			        "#BFBFBF"
+			    )
+		displayFolder: KpiVendor
+		lineageTag: 644e406b-498c-5167-a58d-6c229acfcf07
+
+	/// สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K3
+	measure 'K3 Share' =
+			VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI3 Category] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI3 Category], "No Data" ) ) )
+			RETURN
+			    DIVIDE ( [Jobs], tot )
+		formatString: 0%
+		displayFolder: KpiVendor
+		lineageTag: be5d778b-a21c-5ed8-9d47-61984c09a23e
+
+	/// สีของกลุ่มบนแกนเวลาและกราฟ K4 = สีแท่งในการ์ด K4 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+	measure 'K4 Color' =
+			VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY] )
+			RETURN
+			    SWITCH (
+			        g,
+			        "1. Within 0-1 Month", "#63BE7B",
+			        "2. Overdue 2 Months", "#FFEB84",
+			        "3. Overdue > 2 Months", "#F8696B",
+			        "4. No Data", "#BFBFBF",
+			        "#BFBFBF"
+			    )
+		displayFolder: KpiVendor
+		lineageTag: ec17774a-3eb1-5aa3-8299-277698e5c0fa
+
+	/// สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K4
+	measure 'K4 Share' =
+			VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY], "No Data" ) ) )
+			RETURN
+			    DIVIDE ( [Jobs], tot )
+		formatString: 0%
+		displayFolder: KpiVendor
+		lineageTag: 07572452-55ce-5a51-9488-97b873cd9342
+
+	/// สีของกลุ่มบนแกนเวลาและกราฟ K5 = สีแท่งในการ์ด K5 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+	measure 'K5 Color' =
+			VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY] )
+			RETURN
+			    SWITCH (
+			        g,
+			        "1. Within 60 Days", "#63BE7B",
+			        "2. 61-120 Days", "#CBDC81",
+			        "3. Overdue > 120 Days", "#FDC07C",
+			        "4. No/Expired Invoice", "#F8696B",
+			        "5. No Data", "#BFBFBF",
+			        "#BFBFBF"
+			    )
+		displayFolder: KpiVendor
+		lineageTag: 7e86329b-2cea-55bf-b7f2-e6a1a4fe9eb5
+
+	/// สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K5
+	measure 'K5 Share' =
+			VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY], "No Data" ) ) )
+			RETURN
+			    DIVIDE ( [Jobs], tot )
+		formatString: 0%
+		displayFolder: KpiVendor
+		lineageTag: 051861ef-6848-5c18-9e21-1e87da47c4c4
+
+	/// สีของกลุ่มบนแกนเวลาและกราฟ K6 = สีแท่งในการ์ด K6 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+	measure 'K6 Color' =
+			VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY] )
+			RETURN
+			    SWITCH (
+			        g,
+			        "1. Settled", "#63BE7B",
+			        "2. Pending", "#F8696B",
+			        "3. No Data", "#BFBFBF",
+			        "#BFBFBF"
+			    )
+		displayFolder: KpiVendor
+		lineageTag: 19ed9164-3393-5dca-a102-7c37580778d5
+
+	/// สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K6
+	measure 'K6 Share' =
+			VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY], "No Data" ) ) )
+			RETURN
+			    DIVIDE ( [Jobs], tot )
+		formatString: 0%
+		displayFolder: KpiVendor
+		lineageTag: ba4f13f2-0197-5629-986c-886a04299bbe
+
+	column TASK_ID
+		dataType: string
+		lineageTag: 81f93d83-3edd-5839-8822-2b4d9bf4ac37
+		summarizeBy: none
+		sourceColumn: TASK_ID
+
+		annotation SummarizationSetBy = User
+
+	column TYPE
+		dataType: int64
+		formatString: 0
+		lineageTag: 03f3f3a3-f6ac-5fc5-b78e-d2c524d4754f
+		summarizeBy: none
+		sourceColumn: TYPE
+
+		annotation SummarizationSetBy = User
+
+	column PROCESS_TYPE
+		dataType: string
+		lineageTag: 9e87042e-ed7a-554f-8374-8cc3c5a1fd61
+		summarizeBy: none
+		sourceColumn: PROCESS_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column TASK_STATUS
+		dataType: string
+		lineageTag: a6b8852d-c3cf-5e49-aca4-013c30a13526
+		summarizeBy: none
+		sourceColumn: TASK_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column PC_STATUS
+		dataType: string
+		lineageTag: 1aceec96-a050-5b7f-875c-319a08b986e8
+		summarizeBy: none
+		sourceColumn: PC_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column CONTRACT_ID
+		dataType: string
+		lineageTag: 72e9e265-0a13-5614-aacb-c9044c952281
+		summarizeBy: none
+		sourceColumn: CONTRACT_ID
+
+		annotation SummarizationSetBy = User
+
+	column CONTRACT_CODE
+		dataType: string
+		lineageTag: a4c15ef3-b47c-5077-853a-58b3028e2f4e
+		summarizeBy: none
+		sourceColumn: CONTRACT_CODE
+
+		annotation SummarizationSetBy = User
+
+	column CONTRACT_START_DATE_CHAR
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 6971e65a-21a7-510e-a26a-1007767e7185
+		summarizeBy: none
+		sourceColumn: CONTRACT_START_DATE_CHAR
+
+		annotation SummarizationSetBy = User
+
+	column CONTRACT_END_DATE_CHAR
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: bbe577a1-e8ce-5ea0-8a0f-62d0b842e8ad
+		summarizeBy: none
+		sourceColumn: CONTRACT_END_DATE_CHAR
+
+		annotation SummarizationSetBy = User
+
+	column XCONTRACT_TYPE
+		dataType: string
+		lineageTag: fa9e4e6c-0bcc-5f53-ae00-148b75a32cd5
+		summarizeBy: none
+		sourceColumn: XCONTRACT_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column XCONTRACT_STATUS
+		dataType: string
+		lineageTag: 2aac0e33-ce6c-50a6-938b-6a9cb16c94f7
+		summarizeBy: none
+		sourceColumn: XCONTRACT_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column LOCATION_ID
+		dataType: string
+		lineageTag: a6704f1e-c4d9-523d-b4e5-7b6fc8523d2a
+		summarizeBy: none
+		sourceColumn: LOCATION_ID
+
+		annotation SummarizationSetBy = User
+
+	column SUBCONTRACTOR
+		dataType: string
+		lineageTag: bb9c9422-66b0-5ec0-b3dc-eb76a8b8184d
+		summarizeBy: none
+		sourceColumn: SUBCONTRACTOR
+
+		annotation SummarizationSetBy = User
+
+	column SUB_BOOKED_DATE
+		dataType: string
+		lineageTag: 5f219eaa-e898-5bba-b423-1fa295e25813
+		summarizeBy: none
+		sourceColumn: SUB_BOOKED_DATE
+
+		annotation SummarizationSetBy = User
+
+	column CREATED_DOC_DATE
+		dataType: string
+		lineageTag: ff0124e6-ef89-580f-a609-7e8920784741
+		summarizeBy: none
+		sourceColumn: CREATED_DOC_DATE
+
+		annotation SummarizationSetBy = User
+
+	column SUBMIT_LETTER_DATE
+		dataType: string
+		lineageTag: 5d920904-b429-5ea7-97ef-9f82448a23c1
+		summarizeBy: none
+		sourceColumn: SUBMIT_LETTER_DATE
+
+		annotation SummarizationSetBy = User
+
+	column SUBMIT_LL_RESPONSE_DATE
+		dataType: string
+		lineageTag: 9b3f0498-e443-525e-8694-fc43805934fe
+		summarizeBy: none
+		sourceColumn: SUBMIT_LL_RESPONSE_DATE
+
+		annotation SummarizationSetBy = User
+
+	column SUBMIT_NEGOTIATE_DATE
+		dataType: string
+		lineageTag: 6051023b-504d-51bd-b713-31afd84a9ab7
+		summarizeBy: none
+		sourceColumn: SUBMIT_NEGOTIATE_DATE
+
+		annotation SummarizationSetBy = User
+
+	column SUBMIT_PC_DATE
+		dataType: string
+		lineageTag: 198d4011-8172-5173-baeb-dd84b6dcc344
+		summarizeBy: none
+		sourceColumn: SUBMIT_PC_DATE
+
+		annotation SummarizationSetBy = User
+
+	column APPROVED_LOCATION_DATE
+		dataType: string
+		lineageTag: 26e9e886-c05e-5607-9c2d-5d0b18fb93a2
+		summarizeBy: none
+		sourceColumn: APPROVED_LOCATION_DATE
+
+		annotation SummarizationSetBy = User
+
+	column SUBMIT_DRAFT_CONTRACT_DATE
+		dataType: string
+		lineageTag: 8a4dabc6-17d4-55fb-a489-9359a70a40fe
+		summarizeBy: none
+		sourceColumn: SUBMIT_DRAFT_CONTRACT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column ISSUE_CONTRACT_DATE
+		dataType: string
+		lineageTag: e9b41946-f2ee-5b98-9abf-efeb9956da95
+		summarizeBy: none
+		sourceColumn: ISSUE_CONTRACT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column ISSUE_CHQ_DATE
+		dataType: string
+		lineageTag: 02245f87-e5a8-5b3b-a035-9221d878e0e2
+		summarizeBy: none
+		sourceColumn: ISSUE_CHQ_DATE
+
+		annotation SummarizationSetBy = User
+
+	column SUBMIT_SIGNED_CONTRACT_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f93aaef0-047e-5069-adde-f5b8a9c5b8fb
+		summarizeBy: none
+		sourceColumn: SUBMIT_SIGNED_CONTRACT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column SUBMIT_CHQ_RECEIPT_DATE
+		dataType: string
+		lineageTag: b8a24a9c-3d6c-5437-8fa9-8db94955a529
+		summarizeBy: none
+		sourceColumn: SUBMIT_CHQ_RECEIPT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column APPROVED_SIGNED_CONTRACT_DATE
+		dataType: string
+		lineageTag: 25bd8d13-80a8-5b1f-8cb0-90cda20c6f97
+		summarizeBy: none
+		sourceColumn: APPROVED_SIGNED_CONTRACT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column COMPLETED_CONTRACT_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f187b3f3-1740-5571-bedd-e26bdd9285e6
+		summarizeBy: none
+		sourceColumn: COMPLETED_CONTRACT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column CANCELLED_TASK_DATE
+		dataType: string
+		lineageTag: b9d2384b-f82e-5c51-b2e1-7894a2617aa6
+		summarizeBy: none
+		sourceColumn: CANCELLED_TASK_DATE
+
+		annotation SummarizationSetBy = User
+
+	column START_CANCEL_CONTRACT_PROCESS
+		dataType: string
+		lineageTag: 55b8e1a2-9f2b-56ed-9923-1a5e0786bf3a
+		summarizeBy: none
+		sourceColumn: START_CANCEL_CONTRACT_PROCESS
+
+		annotation SummarizationSetBy = User
+
+	column CANCELLED_CONTRACT_DATE
+		dataType: string
+		lineageTag: 4b7b8a20-93bd-5ba8-af8c-9e19ce8624b0
+		summarizeBy: none
+		sourceColumn: CANCELLED_CONTRACT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_ID
+		dataType: string
+		lineageTag: 6f743eca-8fae-5921-8cff-8e66ce9fabd9
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_ID
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_CODE
+		dataType: string
+		lineageTag: e4989b5a-1d37-5751-8b2d-84164bb9f836
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_CODE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_PARENT_CONTRACT_ID
+		dataType: string
+		lineageTag: 8352d49a-838e-52b9-b34c-769d46690132
+		summarizeBy: none
+		sourceColumn: OLD_PARENT_CONTRACT_ID
+
+		annotation SummarizationSetBy = User
+
+	column SUB_PROCESS_TYPE
+		dataType: string
+		lineageTag: 8ba449f2-f1f8-5777-af32-6d1d6e47ec9e
+		summarizeBy: none
+		sourceColumn: SUB_PROCESS_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column SAR_TASK_NO
+		dataType: string
+		lineageTag: 23fd841a-a61e-516c-bd6a-52321b4eb418
+		summarizeBy: none
+		sourceColumn: SAR_TASK_NO
+
+		annotation SummarizationSetBy = User
+
+	column EFFECTIVE_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 40b9d22b-a8dc-5571-abac-5cb95deb1948
+		summarizeBy: none
+		sourceColumn: EFFECTIVE_DATE
+
+		annotation SummarizationSetBy = User
+
+	column REMARK
+		dataType: string
+		lineageTag: 15f2e6e7-7b3a-589f-aadf-f5e20ff7f288
+		summarizeBy: none
+		sourceColumn: REMARK
+
+		annotation SummarizationSetBy = User
+
+	column PRE_CONTRACT_NO
+		dataType: string
+		lineageTag: b47155c2-1700-520a-9179-7edd517cdc54
+		summarizeBy: none
+		sourceColumn: PRE_CONTRACT_NO
+
+		annotation SummarizationSetBy = User
+
+	column NEGOTIATION_STATUS_DESC
+		dataType: string
+		lineageTag: 129716e6-fc0a-5d77-a0cd-2477558a3453
+		summarizeBy: none
+		sourceColumn: NEGOTIATION_STATUS_DESC
+
+		annotation SummarizationSetBy = User
+
+	column REASON
+		dataType: string
+		lineageTag: 7bf8f8b7-b7c5-5921-a9d6-6bbc92f34fd0
+		summarizeBy: none
+		sourceColumn: REASON
+
+		annotation SummarizationSetBy = User
+
+	column HOST_NAME
+		dataType: string
+		lineageTag: 2e341e08-692c-5947-a052-c7140f94d141
+		summarizeBy: none
+		sourceColumn: HOST_NAME
+
+		annotation SummarizationSetBy = User
+
+	column CAT_TRANSFER_DESC
+		dataType: string
+		lineageTag: 4dc2e006-5afd-5280-abf6-1880c039d755
+		summarizeBy: none
+		sourceColumn: CAT_TRANSFER_DESC
+
+		annotation SummarizationSetBy = User
+
+	column SUBCONTRACTOR_NAME
+		dataType: string
+		lineageTag: efcdc9f6-df45-5bd3-a121-31543b6f6e4c
+		summarizeBy: none
+		sourceColumn: SUBCONTRACTOR_NAME
+
+		annotation SummarizationSetBy = User
+
+	column MENTOR
+		dataType: string
+		lineageTag: 7ee38617-bc5c-5176-9d6c-e08608e0f586
+		summarizeBy: none
+		sourceColumn: MENTOR
+
+		annotation SummarizationSetBy = User
+
+	column EMS_NO
+		dataType: string
+		lineageTag: c84d2e11-6264-5ebb-86af-653957bbb0bb
+		summarizeBy: none
+		sourceColumn: EMS_NO
+
+		annotation SummarizationSetBy = User
+
+	column MODIFY_USER
+		dataType: string
+		lineageTag: fda5d5e4-284a-57ae-9608-ac25efcd3432
+		summarizeBy: none
+		sourceColumn: MODIFY_USER
+
+		annotation SummarizationSetBy = User
+
+	column MODIFY_DATE
+		dataType: string
+		lineageTag: 13f0b7e5-9371-5377-a34c-0c5251372844
+		summarizeBy: none
+		sourceColumn: MODIFY_DATE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_LOCATION_DETAIL
+		dataType: string
+		lineageTag: bc2cf834-200f-5de3-894c-a4408ffa04d2
+		summarizeBy: none
+		sourceColumn: OLD_LOCATION_DETAIL
+
+		annotation SummarizationSetBy = User
+
+	column LOC_TYPE
+		dataType: string
+		lineageTag: e0a3bd60-5893-52ad-bfcb-704fc101f658
+		summarizeBy: none
+		sourceColumn: LOC_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column SITE_TYPE
+		dataType: string
+		lineageTag: de63e724-2046-5166-9420-60c02a8d837e
+		summarizeBy: none
+		sourceColumn: SITE_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column GEO_REGION
+		dataType: string
+		lineageTag: 9a70cd12-2cad-58bf-b65e-4816d81ff84d
+		summarizeBy: none
+		sourceColumn: GEO_REGION
+
+		annotation SummarizationSetBy = User
+
+	column IS_VALID
+		dataType: string
+		lineageTag: b71d0a23-02d6-5962-aae5-a083a1b4fb27
+		summarizeBy: none
+		sourceColumn: IS_VALID
+
+		annotation SummarizationSetBy = User
+
+	column ASSIGN_STATUS
+		dataType: string
+		lineageTag: 2d71d359-108d-5c3b-b589-87313f37528a
+		summarizeBy: none
+		sourceColumn: ASSIGN_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column PROCESS_STATUS
+		dataType: string
+		lineageTag: ee071c09-4463-571f-bece-fb5f383a72d5
+		summarizeBy: none
+		sourceColumn: PROCESS_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column OLD_COMPANY_NAME
+		dataType: string
+		lineageTag: 3509fe7f-77af-5fdf-92d5-9188e239a851
+		summarizeBy: none
+		sourceColumn: OLD_COMPANY_NAME
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_START_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 68ac103e-9e42-5648-9326-1f35d3687586
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_START_DATE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_END_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 992f3de4-9cc5-502a-ba1d-acece5c7f5c5
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_END_DATE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_TYPE_NAME
+		dataType: string
+		lineageTag: f970c393-e6e9-529f-9e11-02e0438ed13e
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_TYPE_NAME
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_STATUS
+		dataType: string
+		lineageTag: 28b80d9f-a470-5b42-8965-7f4241cf9f47
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column OLD_LOCATION_LIST
+		dataType: string
+		lineageTag: 2142fba7-966f-51e0-bb00-3a2aca3856d9
+		summarizeBy: none
+		sourceColumn: OLD_LOCATION_LIST
+
+		annotation SummarizationSetBy = User
+
+	column NEW_COMPANY_NAME
+		dataType: string
+		lineageTag: f7de61ce-a8c4-5dd8-b22e-0342f16823af
+		summarizeBy: none
+		sourceColumn: NEW_COMPANY_NAME
+
+		annotation SummarizationSetBy = User
+
+	column NEW_CONTRACT_START_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 1e50ea58-5ada-5ebe-9808-82fbb13507fc
+		summarizeBy: none
+		sourceColumn: NEW_CONTRACT_START_DATE
+
+		annotation SummarizationSetBy = User
+
+	column NEW_CONTRACT_END_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 7d0772b6-ca00-59c5-beaf-d4617575fef1
+		summarizeBy: none
+		sourceColumn: NEW_CONTRACT_END_DATE
+
+		annotation SummarizationSetBy = User
+
+	column NEW_CONTRACT_TYPE
+		dataType: string
+		lineageTag: 69495ded-8b9a-58af-986f-0ac58181cfa9
+		summarizeBy: none
+		sourceColumn: NEW_CONTRACT_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column NEW_CONTRACT_STATUS
+		dataType: string
+		lineageTag: 49315407-cc57-5790-bf05-2e11df8e10c3
+		summarizeBy: none
+		sourceColumn: NEW_CONTRACT_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column NEW_LOCATION_LIST
+		dataType: string
+		lineageTag: 2b8e156d-a42b-5c26-8605-1c546b23ce3a
+		summarizeBy: none
+		sourceColumn: NEW_LOCATION_LIST
+
+		annotation SummarizationSetBy = User
+
+	column GROUP
+		dataType: string
+		lineageTag: e865b7c5-4ad7-51f2-a8dc-4d0a2757e425
+		summarizeBy: none
+		sourceColumn: GROUP
+
+		annotation SummarizationSetBy = User
+
+	column SUB_STAGE
+		dataType: string
+		lineageTag: 2beb7c6e-ae6e-5102-80d0-38a8e01a7170
+		summarizeBy: none
+		sourceColumn: SUB_STAGE
+
+		annotation SummarizationSetBy = User
+
+	column RESPONSIBLE
+		dataType: string
+		lineageTag: 264fccc2-12a9-58b5-9173-fc320c49e456
+		summarizeBy: none
+		sourceColumn: RESPONSIBLE
+
+		annotation SummarizationSetBy = User
+
+	column STEP_V3_Y26
+		dataType: string
+		lineageTag: 795d73b8-d12e-526e-89b5-0fdc163ba78f
+		summarizeBy: none
+		sourceColumn: STEP_V3_Y26
+
+		annotation SummarizationSetBy = User
+
+	column SITE_TYPE_EDIT
+		dataType: string
+		lineageTag: 7e014d80-5146-5c1c-bc6e-d1db5a87975d
+		summarizeBy: none
+		sourceColumn: SITE_TYPE_EDIT
+
+		annotation SummarizationSetBy = User
+
+	column SUB_GROUP
+		dataType: string
+		lineageTag: ec56e17b-4d76-5ec0-8183-9cbf98af5913
+		summarizeBy: none
+		sourceColumn: SUB_GROUP
+
+		annotation SummarizationSetBy = User
+
+	column CONTRACT_NAME
+		dataType: string
+		lineageTag: fdbdf9e5-734e-575e-92fe-c8f127cf26d5
+		summarizeBy: none
+		sourceColumn: CONTRACT_NAME
+
+		annotation SummarizationSetBy = User
+
+	column CONTRACT_SITE_TYPE
+		dataType: string
+		lineageTag: 0d0884f7-3923-58ab-8d88-8b0ccef9694d
+		summarizeBy: none
+		sourceColumn: CONTRACT_SITE_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column LANDLOAD_NAME
+		dataType: string
+		lineageTag: a215e461-f05e-5101-a3bb-0be449d8aa52
+		summarizeBy: none
+		sourceColumn: LANDLOAD_NAME
+
+		annotation SummarizationSetBy = User
+
+	column LANDLOAD_TYPE
+		dataType: string
+		lineageTag: 8c37adfa-b059-5632-b052-0db2cef18893
+		summarizeBy: none
+		sourceColumn: LANDLOAD_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_NAME
+		dataType: string
+		lineageTag: d21352bd-3498-5133-adc9-6083f5fc808f
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_NAME
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_SITE_TYPE
+		dataType: string
+		lineageTag: 46b8c80b-151e-5abc-ba8b-108ed3083d2c
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_SITE_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_LANDLOAD_NAME
+		dataType: string
+		lineageTag: 27116e25-5562-5b70-a887-ab8a547a18a6
+		summarizeBy: none
+		sourceColumn: OLD_LANDLOAD_NAME
+
+		annotation SummarizationSetBy = User
+
+	column OLD_LANDLOAD_TYPE
+		dataType: string
+		lineageTag: 8c62dec7-67d4-5e29-9a3a-22858c66895d
+		summarizeBy: none
+		sourceColumn: OLD_LANDLOAD_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column UPDATED_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c80bf0d7-ea85-5cca-8d54-233e4ab63029
+		summarizeBy: none
+		sourceColumn: UPDATED_DATE
+
+		annotation SummarizationSetBy = User
+
+	column MONTH_OLD_CONTRACT_END
+		dataType: string
+		lineageTag: efa530cb-2459-5ed2-8ff5-2e26d750e1a0
+		summarizeBy: none
+		sourceColumn: MONTH_OLD_CONTRACT_END
+
+		annotation SummarizationSetBy = User
+
+	column MONTHNO_OLD_CONTRACT_END
+		dataType: int64
+		formatString: 0
+		lineageTag: 46b96bea-e654-52b2-9e42-235fa18d8177
+		summarizeBy: none
+		sourceColumn: MONTHNO_OLD_CONTRACT_END
+
+		annotation SummarizationSetBy = User
+
+	column Key_New_middle
+		dataType: string
+		lineageTag: 368b744f-6401-5194-bc57-d3d7ab810495
+		summarizeBy: none
+		sourceColumn: Key_New_middle
+
+		annotation SummarizationSetBy = User
+
+	column Key_Old_middle
+		dataType: string
+		lineageTag: 88ffceb6-608a-50b2-bf15-a68b1a2fbac5
+		summarizeBy: none
+		sourceColumn: Key_Old_middle
+
+		annotation SummarizationSetBy = User
+
+	column Sort_Step_V3
+		dataType: string
+		lineageTag: aa33f391-0af2-553f-8258-4307df3a9e4d
+		summarizeBy: none
+		sourceColumn: Sort_Step_V3
+
+		annotation SummarizationSetBy = User
+
+	column NG_TRUE
+		dataType: string
+		lineageTag: 84a7bfac-e988-52cf-9503-b757bb691b4e
+		summarizeBy: none
+		sourceColumn: NG_TRUE
+
+		annotation SummarizationSetBy = User
+
+	column Sub_New
+		dataType: string
+		lineageTag: 93f21cc2-5486-54ef-bc52-a7473238188f
+		summarizeBy: none
+		sourceColumn: Sub_New
+
+		annotation SummarizationSetBy = User
+
+	column BFKT
+		dataType: string
+		lineageTag: b3f207d1-64b4-53b9-ba85-305d20940ff8
+		summarizeBy: none
+		sourceColumn: BFKT
+
+		annotation SummarizationSetBy = User
+
+	column 'Site Corporate'
+		dataType: string
+		lineageTag: 31e01eb2-1f97-50e5-b78f-4bd99b081235
+		summarizeBy: none
+		sourceColumn: Site Corporate
+
+		annotation SummarizationSetBy = User
+
+	column OLD_CONTRACT_CODE_LIST
+		dataType: string
+		lineageTag: 0baf5677-cec4-56ae-b21b-5a9fc63a226f
+		summarizeBy: none
+		sourceColumn: OLD_CONTRACT_CODE_LIST
+
+		annotation SummarizationSetBy = User
+
+	column Priority
+		dataType: string
+		lineageTag: 6d3cd251-5698-51bb-8e98-e43f31551b7a
+		summarizeBy: none
+		sourceColumn: Priority
+
+		annotation SummarizationSetBy = User
+
+	column LOCATION_ID_LOOKUP
+		dataType: string
+		lineageTag: a90b988f-9d7b-5c36-8497-f02325cfad1c
+		summarizeBy: none
+		sourceColumn: LOCATION_ID_LOOKUP
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_Matched_Code
+		dataType: string
+		lineageTag: 2e859882-4aba-555d-a54a-3a14145171ed
+		summarizeBy: none
+		sourceColumn: FLASH_Matched_Code
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_Match_Via
+		dataType: string
+		lineageTag: e7bc6a83-ffce-5915-975a-5cc7fe67ee60
+		summarizeBy: none
+		sourceColumn: FLASH_Match_Via
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_CUR_LOC_CODE
+		dataType: string
+		lineageTag: e80bbd7d-08b4-5f18-aac8-59812be4abee
+		summarizeBy: none
+		sourceColumn: FLASH_CUR_LOC_CODE
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_SWAP_FROM_LOC_CODE
+		dataType: string
+		lineageTag: 7244fd58-d023-53ef-8184-a8d363406981
+		summarizeBy: none
+		sourceColumn: FLASH_SWAP_FROM_LOC_CODE
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_SWAP_TO_LOC_CODE
+		dataType: string
+		lineageTag: cced563c-144d-59ff-9112-20c2868c9084
+		summarizeBy: none
+		sourceColumn: FLASH_SWAP_TO_LOC_CODE
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_REGIONAL_HEAD_CODE
+		dataType: string
+		lineageTag: ecf1debe-c927-5034-bce2-317977c220d9
+		summarizeBy: none
+		sourceColumn: FLASH_REGIONAL_HEAD_CODE
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_TYPE
+		dataType: string
+		lineageTag: 98a33227-53a9-5c78-8a8f-84efce1ea97a
+		summarizeBy: none
+		sourceColumn: FLASH_TYPE
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_SUB_PROJECT
+		dataType: string
+		lineageTag: cd51238b-8376-595b-bdab-305aebad3be0
+		summarizeBy: none
+		sourceColumn: FLASH_SUB_PROJECT
+
+		annotation SummarizationSetBy = User
+
+	column FLASH_PRIORITY
+		dataType: string
+		lineageTag: 109e0f45-8f8b-5475-ae90-4dd2a43d5169
+		summarizeBy: none
+		sourceColumn: FLASH_PRIORITY
+
+		annotation SummarizationSetBy = User
+
+	column SMT_Matched_Code
+		dataType: string
+		lineageTag: 80640044-c9a8-500d-9cfd-49370d2082b8
+		summarizeBy: none
+		sourceColumn: SMT_Matched_Code
+
+		annotation SummarizationSetBy = User
+
+	column SMT_Match_Via
+		dataType: string
+		lineageTag: f8cbec15-40e0-549e-8ded-0c6d933e66b3
+		summarizeBy: none
+		sourceColumn: SMT_Match_Via
+
+		annotation SummarizationSetBy = User
+
+	column 'SMT_EApproval Doc ID'
+		dataType: string
+		lineageTag: 7b242243-57cf-5e73-8f4f-e9b38ae24630
+		summarizeBy: none
+		sourceColumn: SMT_EApproval Doc ID
+
+		annotation SummarizationSetBy = User
+
+	column NEWLOCATION_Matched_Code
+		dataType: string
+		lineageTag: 45eeb0ce-3c4a-51a4-a047-5fc69ff5fe3a
+		summarizeBy: none
+		sourceColumn: NEWLOCATION_Matched_Code
+
+		annotation SummarizationSetBy = User
+
+	column NEWLOCATION_Match_Via
+		dataType: string
+		lineageTag: a5de7a3e-ed4d-593b-8f43-ded91cf7d46d
+		summarizeBy: none
+		sourceColumn: NEWLOCATION_Match_Via
+
+		annotation SummarizationSetBy = User
+
+	column NEWLOCATION_SITE_NODE_TOPOLOGY
+		dataType: string
+		lineageTag: 55ed03be-4026-54cb-8113-b589a70f6c05
+		summarizeBy: none
+		sourceColumn: NEWLOCATION_SITE_NODE_TOPOLOGY
+
+		annotation SummarizationSetBy = User
+
+	column NEWLOCATION_SITE_CORPORATE
+		dataType: string
+		lineageTag: 5034e52b-74e9-5318-837c-0c529132b4d5
+		summarizeBy: none
+		sourceColumn: NEWLOCATION_SITE_CORPORATE
+
+		annotation SummarizationSetBy = User
+
+	column Risk_Analysis
+		dataType: string
+		lineageTag: 9b75ec7b-9119-5b4c-be58-f83522cfae55
+		summarizeBy: none
+		sourceColumn: Risk_Analysis
+
+		annotation SummarizationSetBy = User
+
+	column Reject
+		dataType: string
+		lineageTag: 3659f215-3109-5078-a1b1-b5b2c111dacd
+		summarizeBy: none
+		sourceColumn: Reject
+
+		annotation SummarizationSetBy = User
+
+	column 'SLA Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 375e1a9d-d002-5bd0-b4ea-a88f9702eb3d
+		summarizeBy: none
+		sourceColumn: SLA Days
+
+		annotation SummarizationSetBy = User
+
+	column REJECT_REASON
+		dataType: string
+		lineageTag: 19efed97-3b79-53e0-87dc-e903d26c8330
+		summarizeBy: none
+		sourceColumn: REJECT_REASON
+
+		annotation SummarizationSetBy = User
+
+	column REJECT_FLAG
+		dataType: string
+		lineageTag: 601a3178-713d-5c29-adb2-b377a26fb9ca
+		summarizeBy: none
+		sourceColumn: REJECT_FLAG
+
+		annotation SummarizationSetBy = User
+
+	column NEWLOCATION_BEST_GRADE
+		dataType: string
+		lineageTag: 9734e1da-0b41-55a6-a5ef-bbe15832077b
+		summarizeBy: none
+		sourceColumn: NEWLOCATION_BEST_GRADE
+
+		annotation SummarizationSetBy = User
+
+	column 'NODE FLAG'
+		dataType: string
+		lineageTag: eb6c2149-9b10-5305-892b-80d61096c7aa
+		summarizeBy: none
+		sourceColumn: NODE FLAG
+
+		annotation SummarizationSetBy = User
+
+	column NEWLOCATION_REGIONAL_HEAD_CODE
+		dataType: string
+		lineageTag: 4cf03582-8695-593e-a485-ad773f5256cf
+		summarizeBy: none
+		sourceColumn: NEWLOCATION_REGIONAL_HEAD_CODE
+
+		annotation SummarizationSetBy = User
+
+	column 'GROUP SHORT'
+		dataType: string
+		lineageTag: 08fb272a-b9ac-5981-a4b5-9b4afefe2f34
+		summarizeBy: none
+		sourceColumn: GROUP SHORT
+
+		annotation SummarizationSetBy = User
+
+	column ROW_KEY
+		dataType: string
+		lineageTag: d5d72882-2c94-5c5e-b3ce-d75555412f0d
+		summarizeBy: none
+		sourceColumn: ROW_KEY
+
+		annotation SummarizationSetBy = User
+
+	column Progress
+		dataType: string
+		lineageTag: 4cb09cf4-e61c-5a6f-9010-b692f1ced8ed
+		summarizeBy: none
+		sourceColumn: Progress
+
+		annotation SummarizationSetBy = User
+
+	column SMT_STATUS
+		dataType: string
+		lineageTag: 67943103-a83b-5220-b821-74b5b998eab4
+		summarizeBy: none
+		sourceColumn: SMT_STATUS
+
+		annotation SummarizationSetBy = User
+
+	column LATEST_UPDATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 7f09f005-6d67-5c05-9892-b43b54f75881
+		summarizeBy: none
+		sourceColumn: LATEST_UPDATE
+
+		annotation SummarizationSetBy = User
+
+	column LATEST_UPDATE_2ND
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f2c5c66c-8117-51e5-a8c7-c491ffef84b9
+		summarizeBy: none
+		sourceColumn: LATEST_UPDATE_2ND
+
+		annotation SummarizationSetBy = User
+
+	column Latest_to_Previous_Days
+		dataType: int64
+		formatString: 0
+		lineageTag: f2c62826-86b4-5374-b8b0-8f0d1546f4bf
+		summarizeBy: none
+		sourceColumn: Latest_to_Previous_Days
+
+		annotation SummarizationSetBy = User
+
+	column Aging_Days
+		dataType: int64
+		formatString: 0
+		lineageTag: bf4b2729-a725-55e6-b198-1843b83dd301
+		summarizeBy: none
+		sourceColumn: Aging_Days
+
+		annotation SummarizationSetBy = User
+
+	column SUB_NEW_Filter
+		dataType: string
+		lineageTag: d2284b76-e563-5568-a7cd-0d565a0fdc23
+		summarizeBy: none
+		sourceColumn: SUB_NEW_Filter
+
+		annotation SummarizationSetBy = User
+
+	column PAYMENT_INFO
+		dataType: string
+		lineageTag: 7d0babe5-a603-5f26-95ad-295948f0cc2f
+		summarizeBy: none
+		sourceColumn: PAYMENT_INFO
+
+		annotation SummarizationSetBy = User
+
+	column TOTAL_AMOUNT
+		dataType: double
+		lineageTag: 2c714f46-9c81-535e-a16d-d6253cdd2c6d
+		summarizeBy: none
+		sourceColumn: TOTAL_AMOUNT
+
+		annotation SummarizationSetBy = User
+
+	column OLD_PAYMENT_INFO
+		dataType: string
+		lineageTag: 860e29c9-68de-5d6d-98cf-1d92c5e1fbde
+		summarizeBy: none
+		sourceColumn: OLD_PAYMENT_INFO
+
+		annotation SummarizationSetBy = User
+
+	column OLD_TOTAL_AMOUNT
+		dataType: double
+		lineageTag: 11e48c03-1ec4-5df2-a83b-0837e9cf4408
+		summarizeBy: none
+		sourceColumn: OLD_TOTAL_AMOUNT
+
+		annotation SummarizationSetBy = User
+
+	column 'Real Tentative'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 2f817552-6650-50be-8dc4-91f9b9d9ff40
+		summarizeBy: none
+		sourceColumn: Real Tentative
+
+		annotation SummarizationSetBy = User
+
+	column Contract_Status
+		dataType: string
+		lineageTag: 19776b56-903c-5c93-8f78-b279c5e42ead
+		summarizeBy: none
+		sourceColumn: Contract_Status
+
+		annotation SummarizationSetBy = User
+
+	column 'Tentative Status'
+		dataType: string
+		lineageTag: eb7bc37d-fb53-5b73-9272-71faf5128d78
+		summarizeBy: none
+		sourceColumn: Tentative Status
+
+		annotation SummarizationSetBy = User
+
+	column Risk_Site_Issue
+		dataType: string
+		lineageTag: f5a1caf2-ef03-57ea-9d50-cc02d2973910
+		summarizeBy: none
+		sourceColumn: Risk_Site_Issue
+
+		annotation SummarizationSetBy = User
+
+	column YearWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: 75cef228-a2be-59ad-b0a9-8c4b166b71f9
+		summarizeBy: none
+		sourceColumn: YearWeek
+
+		annotation SummarizationSetBy = User
+
+	column YearWeek_Tentative
+		dataType: int64
+		formatString: 0
+		lineageTag: 0544d63c-38ac-5019-85e7-c985aecab124
+		summarizeBy: none
+		sourceColumn: YearWeek_Tentative
+
+		annotation SummarizationSetBy = User
+
+	column Section
+		dataType: string
+		lineageTag: f1a7dda8-1321-5ba4-ae6a-157c9e900d00
+		summarizeBy: none
+		sourceColumn: Section
+
+		annotation SummarizationSetBy = User
+
+	column LEASE_INFO
+		dataType: string
+		lineageTag: 8c40623c-d97a-5c9a-82c5-5382e61feb30
+		summarizeBy: none
+		sourceColumn: LEASE_INFO
+
+		annotation SummarizationSetBy = User
+
+	column LEASE_AMOUNT
+		dataType: double
+		lineageTag: 50d45172-6257-55d3-a25d-715b33323e5d
+		summarizeBy: none
+		sourceColumn: LEASE_AMOUNT
+
+		annotation SummarizationSetBy = User
+
+	column OLD_LEASE_INFO
+		dataType: string
+		lineageTag: 3d91d113-9256-5983-beb0-055e8246fb3b
+		summarizeBy: none
+		sourceColumn: OLD_LEASE_INFO
+
+		annotation SummarizationSetBy = User
+
+	column OLD_LEASE_AMOUNT
+		dataType: double
+		lineageTag: 9143a295-c237-5bfd-82a5-0acc97124907
+		summarizeBy: none
+		sourceColumn: OLD_LEASE_AMOUNT
+
+		annotation SummarizationSetBy = User
+
+	column 'Aging Group'
+		dataType: string
+		lineageTag: ee77c70e-8610-5a1d-85d1-5f051c759fcc
+		summarizeBy: none
+		sourceColumn: Aging Group
+
+		annotation SummarizationSetBy = User
+
+	column 'Task Status'
+		dataType: string
+		lineageTag: 77658f55-eac1-5e47-8b2a-2d1ebdbcdec7
+		summarizeBy: none
+		sourceColumn: Task Status
+
+		annotation SummarizationSetBy = User
+
+	column AMOUNT_PERCENT_CHANGE
+		dataType: double
+		lineageTag: 5562eb34-e739-5d1b-b495-3bc28779d585
+		summarizeBy: none
+		sourceColumn: AMOUNT_PERCENT_CHANGE
+
+		annotation SummarizationSetBy = User
+
+	column AGING_DAY
+		dataType: int64
+		formatString: 0
+		lineageTag: c28aa480-a9bb-51a5-bfaf-afc0a1cd1e35
+		summarizeBy: none
+		sourceColumn: AGING_DAY
+
+		annotation SummarizationSetBy = User
+
+	column AGING_GROUP
+		dataType: string
+		lineageTag: 198072ce-c3d9-5b4b-9283-e639072f6ea3
+		summarizeBy: none
+		sourceColumn: AGING_GROUP
+
+		annotation SummarizationSetBy = User
+
+	column REJECT_REASON_FLAG
+		dataType: string
+		lineageTag: 88e03737-a6e7-5a57-a308-5aed0024691f
+		summarizeBy: none
+		sourceColumn: REJECT_REASON_FLAG
+
+		annotation SummarizationSetBy = User
+
+	column AMOUNT_PERCENT_CHANGE_CHAR
+		dataType: string
+		lineageTag: 8adcc0f5-37b6-5731-9333-09ce8b8be4ec
+		summarizeBy: none
+		sourceColumn: AMOUNT_PERCENT_CHANGE_CHAR
+
+		annotation SummarizationSetBy = User
+
+	column Contract_Status_NEW
+		dataType: string
+		lineageTag: 0e1ae2be-671d-5f47-9bfa-3068d42ea45e
+		summarizeBy: none
+		sourceColumn: Contract_Status_NEW
+
+		annotation SummarizationSetBy = User
+
+	column Days_Expired
+		dataType: int64
+		formatString: 0
+		lineageTag: 2be0dc90-4045-55b0-9dcd-e9215f2bec64
+		summarizeBy: none
+		sourceColumn: Days_Expired
+
+		annotation SummarizationSetBy = User
+
+	column Days_Expired_Group
+		dataType: string
+		lineageTag: 58dd4e04-9e42-5c8b-8078-60782a31fd30
+		summarizeBy: none
+		sourceColumn: Days_Expired_Group
+
+		annotation SummarizationSetBy = User
+
+	column Days_Expired_Sort
+		dataType: int64
+		formatString: 0
+		lineageTag: fa1263c2-d4ca-54d4-8b78-4782d91ba0d4
+		summarizeBy: none
+		sourceColumn: Days_Expired_Sort
+
+		annotation SummarizationSetBy = User
+
+	column 'Target Complete'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: a5bcbfd6-e302-5686-98cb-0c2cfe0fe6f4
+		summarizeBy: none
+		sourceColumn: Target Complete
+
+		annotation SummarizationSetBy = User
+
+	column REJECT_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: de212be1-5125-5331-8302-822cb4c9f56e
+		summarizeBy: none
+		sourceColumn: REJECT_DATE
+
+		annotation SummarizationSetBy = User
+
+	column REJECT_BY
+		dataType: string
+		lineageTag: a0be63f8-e53a-5b7e-bbbc-21170d8cefc1
+		summarizeBy: none
+		sourceColumn: REJECT_BY
+
+		annotation SummarizationSetBy = User
+
+	column REJECT_DATE_ONLY
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9a262527-59d5-52d6-9f8a-875a9138a2f4
+		summarizeBy: none
+		sourceColumn: REJECT_DATE_ONLY
+
+		annotation SummarizationSetBy = User
+
+	column OLD_PROVINCE
+		dataType: string
+		lineageTag: 7b9467be-e918-5a27-9ae5-379bca8c287b
+		summarizeBy: none
+		sourceColumn: OLD_PROVINCE
+
+		annotation SummarizationSetBy = User
+
+	column OLD_AMPHUR
+		dataType: string
+		lineageTag: cb49e9f7-564e-5928-8103-bb65e89f3272
+		summarizeBy: none
+		sourceColumn: OLD_AMPHUR
+
+		annotation SummarizationSetBy = User
+
+	column OLD_TAMBOL
+		dataType: string
+		lineageTag: 5bb411ba-70a0-56ca-8809-5a0525ddd505
+		summarizeBy: none
+		sourceColumn: OLD_TAMBOL
+
+		annotation SummarizationSetBy = User
+
+	column NEW_PROVINCE
+		dataType: string
+		lineageTag: 237a8e18-e144-5c2c-82cb-8c29f12da07e
+		summarizeBy: none
+		sourceColumn: NEW_PROVINCE
+
+		annotation SummarizationSetBy = User
+
+	column NEW_AMPHUR
+		dataType: string
+		lineageTag: e2dd0696-4d60-5756-90f2-f716dc40c768
+		summarizeBy: none
+		sourceColumn: NEW_AMPHUR
+
+		annotation SummarizationSetBy = User
+
+	column NEW_TAMBOL
+		dataType: string
+		lineageTag: 4c981375-6266-542a-b51d-e2703ceabfe5
+		summarizeBy: none
+		sourceColumn: NEW_TAMBOL
+
+		annotation SummarizationSetBy = User
+
+	column 'ROW_KEY.1'
+		dataType: string
+		lineageTag: f04938df-c4b9-5118-93b0-20cd87394681
+		summarizeBy: none
+		sourceColumn: ROW_KEY.1
+
+		annotation SummarizationSetBy = User
+
+	column 'Tentative plan vendor'
+		dataType: string
+		lineageTag: 1926aedb-712d-569c-a9dc-cf13ea42395d
+		summarizeBy: none
+		sourceColumn: Tentative plan vendor
+
+		annotation SummarizationSetBy = User
+
+	column 'Revise plan'
+		dataType: string
+		lineageTag: 0e57ec41-8312-5df7-9852-89a5b4cb4064
+		summarizeBy: none
+		sourceColumn: Revise plan
+
+		annotation SummarizationSetBy = User
+
+	column 'category issue'
+		dataType: string
+		lineageTag: c0378055-b201-5681-9b2f-2bc83d3fff85
+		summarizeBy: none
+		sourceColumn: category issue
+
+		annotation SummarizationSetBy = User
+
+	column 'Category issue use This'
+		dataType: string
+		lineageTag: c4751d1c-1dae-5730-9364-ee0e5b4eb1c9
+		summarizeBy: none
+		sourceColumn: Category issue use This
+
+		annotation SummarizationSetBy = User
+
+	column 'Remark issue'
+		dataType: string
+		lineageTag: da44b153-30d0-52ee-9cf0-7229fd3bca86
+		summarizeBy: none
+		sourceColumn: Remark issue
+
+		annotation SummarizationSetBy = User
+
+	column Risk
+		dataType: string
+		lineageTag: 9bfb5537-6ec0-53c9-afe3-125987afeb00
+		summarizeBy: none
+		sourceColumn: Risk
+
+		annotation SummarizationSetBy = User
+
+	column 'Next Action Shot'
+		dataType: string
+		lineageTag: 31920721-3acb-567c-a950-758843534536
+		summarizeBy: none
+		sourceColumn: Next Action Shot
+
+		annotation SummarizationSetBy = User
+
+	column 'Need Support'
+		dataType: string
+		lineageTag: 2d98e832-8a34-5703-9bc0-4c1423b37996
+		summarizeBy: none
+		sourceColumn: Need Support
+
+		annotation SummarizationSetBy = User
+
+	column 'Tentative  Complete'
+		dataType: string
+		lineageTag: 8e1b20cc-e52b-5d35-b61a-afbdd65a1c71
+		summarizeBy: none
+		sourceColumn: Tentative  Complete
+
+		annotation SummarizationSetBy = User
+
+	column 'Plan actual Nov '
+		dataType: string
+		lineageTag: a2e14a66-b82b-5469-85a1-f6da19cb1390
+		summarizeBy: none
+		sourceColumn: Plan actual Nov 
+
+		annotation SummarizationSetBy = User
+
+	column 'Tentative Date'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8f82a5ee-239a-5a54-8e3d-2a3e16752f82
+		summarizeBy: none
+		sourceColumn: Tentative Date
+
+		annotation SummarizationSetBy = User
+
+	column 'Revise Date'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: ba6b85aa-2399-517c-a07a-4294af99ba4a
+		summarizeBy: none
+		sourceColumn: Revise Date
+
+		annotation SummarizationSetBy = User
+
+	column 'SMT_STATUS.1'
+		dataType: string
+		lineageTag: b2f0853c-b9c6-5184-bf2a-f3706d3d5fbc
+		summarizeBy: none
+		sourceColumn: SMT_STATUS.1
+
+		annotation SummarizationSetBy = User
+
+	column Target
+		dataType: string
+		lineageTag: c1374563-a868-5b15-a71c-333fc321cb0d
+		summarizeBy: none
+		sourceColumn: Target
+
+		annotation SummarizationSetBy = User
+
+	column 'LE vendor ( Month)'
+		dataType: string
+		lineageTag: 8237a6df-e1f1-51b1-88b2-726e7987a073
+		summarizeBy: none
+		sourceColumn: LE vendor ( Month)
+
+		annotation SummarizationSetBy = User
+
+	column 'Relocate (Risk by vendor )'
+		dataType: string
+		lineageTag: a2e189be-9d46-5306-bc7a-9d94e6377358
+		summarizeBy: none
+		sourceColumn: Relocate (Risk by vendor )
+
+		annotation SummarizationSetBy = User
+
+	column 'Cluster KPI'
+		dataType: string
+		lineageTag: 92c431b0-7a8c-5ad1-acfc-3d01f7811fc7
+		summarizeBy: none
+		sourceColumn: Cluster KPI
+
+		annotation SummarizationSetBy = User
+
+	column 'Task NG'
+		dataType: string
+		lineageTag: f89394aa-9b42-5630-8434-2c3fcb8d06c5
+		summarizeBy: none
+		sourceColumn: Task NG
+
+		annotation SummarizationSetBy = User
+
+	column 'Map รายชื่อผู้รับผิดชอบงาน'
+		dataType: string
+		lineageTag: dd4c588c-c3f7-582a-918f-8f06a8c063d9
+		summarizeBy: none
+		sourceColumn: Map รายชื่อผู้รับผิดชอบงาน
+
+		annotation SummarizationSetBy = User
+
+	column 'Tentative NextAction'
+		dataType: string
+		lineageTag: 6c918ee1-6a15-5ebc-a1ac-62d2b3e63df3
+		summarizeBy: none
+		sourceColumn: Tentative NextAction
+
+		annotation SummarizationSetBy = User
+
+	column 'Target 2027'
+		dataType: string
+		lineageTag: b63d1dd5-c116-54c0-8b9d-8a09e8206c49
+		summarizeBy: none
+		sourceColumn: Target 2027
+
+		annotation SummarizationSetBy = User
+
+	column verify
+		dataType: string
+		lineageTag: 0bfc97cd-73fe-5a97-9512-689cb70a94ed
+		summarizeBy: none
+		sourceColumn: verify
+
+		annotation SummarizationSetBy = User
+
+	column 'A lookup'
+		dataType: string
+		lineageTag: e08c4866-b09f-5a62-8a2b-834f0c8f12c3
+		summarizeBy: none
+		sourceColumn: A lookup
+
+		annotation SummarizationSetBy = User
+
+	column 'A lookup 2'
+		dataType: string
+		lineageTag: 680c053a-7e93-506e-b38b-1c9979d7e65e
+		summarizeBy: none
+		sourceColumn: A lookup 2
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		dataType: string
+		lineageTag: 8b7aa297-1d3f-560f-9718-6d785117490e
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	column 'Final Deadline Date'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d418f0e-6609-5724-89b3-4b271e3b48dd
+		summarizeBy: none
+		sourceColumn: Final Deadline Date
+
+		annotation SummarizationSetBy = User
+
+	column 'KPI Target'
+		dataType: string
+		lineageTag: 2226b6d6-d9f6-595e-a1ec-8f0614d436c0
+		summarizeBy: none
+		sourceColumn: KPI Target
+
+		annotation SummarizationSetBy = User
+
+	column 'Pending lead time'
+		dataType: double
+		lineageTag: 0a4a1f97-c1f0-59df-9922-d2e8abaddb27
+		summarizeBy: none
+		sourceColumn: Pending lead time
+
+		annotation SummarizationSetBy = User
+
+	column 'G_Next Action after Presented'
+		dataType: string
+		lineageTag: 1b8ace6a-5357-5d17-bea5-f816437e691c
+		summarizeBy: none
+		sourceColumn: G_Next Action after Presented
+
+		annotation SummarizationSetBy = User
+
+	column 'Reason Group Details'
+		dataType: string
+		lineageTag: d36aed46-55cd-59fc-8dae-fb35f06e35fb
+		summarizeBy: none
+		sourceColumn: Reason Group Details
+
+		annotation SummarizationSetBy = User
+
+	column 'Contract Expire Period'
+		dataType: string
+		lineageTag: b467af57-2666-5531-8b9a-ce4ef75cc67a
+		summarizeBy: none
+		sourceColumn: Contract Expire Period
+
+		annotation SummarizationSetBy = User
+
+	column 'Remark Relocate'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2bb29cf0-22f6-5f7c-b03e-5657b1b7c9fd
+		summarizeBy: none
+		sourceColumn: Remark Relocate
+
+		annotation SummarizationSetBy = User
+
+	column KPI1_RAW
+		dataType: double
+		lineageTag: 0cfd7a82-03a2-5273-ab92-87b8a07f5546
+		summarizeBy: none
+		sourceColumn: KPI1_RAW
+
+		annotation SummarizationSetBy = User
+
+	column KPI1_CATEGORY_RAW
+		dataType: string
+		lineageTag: 349682a6-8e6f-5bb2-80cd-a42a6fa5a9c8
+		summarizeBy: none
+		sourceColumn: KPI1_CATEGORY_RAW
+
+		annotation SummarizationSetBy = User
+
+	column KPI1_CATEGORY_SORT
+		dataType: int64
+		formatString: 0
+		lineageTag: b3f3d1d4-bfa6-513b-94d9-b89080514d04
+		summarizeBy: none
+		sourceColumn: KPI1_CATEGORY_SORT
+
+		annotation SummarizationSetBy = User
+
+	column KPI2
+		dataType: int64
+		formatString: 0
+		lineageTag: 064a9c2b-aa4c-57d2-9e76-cdeb5fe31ff5
+		summarizeBy: none
+		sourceColumn: KPI2
+
+		annotation SummarizationSetBy = User
+
+	column KPI2_CATEGORY
+		dataType: string
+		lineageTag: 177c11eb-8f8b-5bb5-a63b-d713dbdc5ca0
+		summarizeBy: none
+		sourceColumn: KPI2_CATEGORY
+
+		annotation SummarizationSetBy = User
+
+	column KPI3_CSV
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a836f57-12d4-567a-b1d7-fdc79ea3da37
+		summarizeBy: none
+		sourceColumn: KPI3_CSV
+
+		annotation SummarizationSetBy = User
+
+	column 'KPI3 Category_CSV'
+		dataType: string
+		lineageTag: 49f34162-cb34-5a1c-8271-6db947878302
+		summarizeBy: none
+		sourceColumn: KPI3 Category_CSV
+
+		annotation SummarizationSetBy = User
+
+	column 'KEY NEW'
+		dataType: string
+		lineageTag: f5a02b97-7c2c-551b-9854-94a0e61fa36d
+		summarizeBy: none
+		sourceColumn: KEY NEW
+
+		annotation SummarizationSetBy = User
+
+	column KPI4_LastPaidMonth
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: af633ba4-bef1-5e42-980f-3920d0fa9e14
+		summarizeBy: none
+		sourceColumn: KPI4_LastPaidMonth
+
+		annotation SummarizationSetBy = User
+
+	column KPI5_VAT_GROUP
+		dataType: double
+		lineageTag: 8e10e938-24ba-5991-835c-71c4e119a044
+		summarizeBy: none
+		sourceColumn: KPI5_VAT_GROUP
+
+		annotation SummarizationSetBy = User
+
+	column KPI5_VAT_WORST_PAY_DATE
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 48e0cf08-62b7-55d3-b2f5-6d9f614d0eb1
+		summarizeBy: none
+		sourceColumn: KPI5_VAT_WORST_PAY_DATE
+
+		annotation SummarizationSetBy = User
+
+	column KPI5_Match_Via
+		dataType: string
+		lineageTag: 41da6de5-e440-5851-bf73-182c81186689
+		summarizeBy: none
+		sourceColumn: KPI5_Match_Via
+
+		annotation SummarizationSetBy = User
+
+	column KPI6_Matched_Code
+		dataType: string
+		lineageTag: 653eabab-ea66-5e85-8ece-d4aca86fbc64
+		summarizeBy: none
+		sourceColumn: KPI6_Matched_Code
+
+		annotation SummarizationSetBy = User
+
+	column KPI6_DEPOSIT_STATUS_LATEST
+		dataType: string
+		lineageTag: e5dfb8b3-9b0c-5b57-97a1-13a173a9fb26
+		summarizeBy: none
+		sourceColumn: KPI6_DEPOSIT_STATUS_LATEST
+
+		annotation SummarizationSetBy = User
+
+	column KPI6_DEPOSIT_PAYMENTS_PENDING
+		dataType: double
+		lineageTag: 9fddb2e8-89cf-5ac1-81b4-979a910f6652
+		summarizeBy: none
+		sourceColumn: KPI6_DEPOSIT_PAYMENTS_PENDING
+
+		annotation SummarizationSetBy = User
+
+	column ROW_NO
+		dataType: int64
+		formatString: 0
+		lineageTag: 70db8153-c70c-53de-9b8c-8eb08480f571
+		summarizeBy: none
+		sourceColumn: ROW_NO
+
+		annotation SummarizationSetBy = User
+
+	column KPI1 =
+			IF ( ISBLANK ( 'RENEW CONTRACT TASK'[KPI1_RAW] ), 0, 'RENEW CONTRACT TASK'[KPI1_RAW] )
+		dataType: double
+		lineageTag: f61e87d5-d5de-5842-8d00-7946ba3fb24c
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI1_CATEGORY =
+			IF ( ISBLANK ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY_RAW] ), "No Data", 'RENEW CONTRACT TASK'[KPI1_CATEGORY_RAW] )
+		dataType: string
+		lineageTag: 9ce07546-67b6-5b0a-80d9-406bb51c9c83
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI3 =
+			VAR SiteList =
+			    SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'RENEW CONTRACT TASK'[LOCATION_ID], " [", "|" ), "]", "" ), ",", "|" )
+			VAR RelocateRows =
+			    SUMX (
+			        GENERATESERIES ( 1, PATHLENGTH ( SiteList ) + 0 ),
+			        VAR SiteCode = TRIM ( PATHITEM ( SiteList, [Value] ) )
+			        RETURN
+			            COUNTROWS (
+			                FILTER (
+			                    RolloutList,
+			                    RolloutList[SITE_CODE_OLD] = SiteCode
+			                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License" } )
+			                )
+			            )
+			    )
+			RETURN
+			    IF ( RelocateRows > 0, 0, 3 )
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b4effc3-d5da-5510-8dfb-05b3fbf12ac8
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'KPI3 Category' =
+			VAR SiteList =
+			    SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'RENEW CONTRACT TASK'[LOCATION_ID], " [", "|" ), "]", "" ), ",", "|" )
+			VAR RelocateRows =
+			    SUMX (
+			        GENERATESERIES ( 1, PATHLENGTH ( SiteList ) + 0 ),
+			        VAR SiteCode = TRIM ( PATHITEM ( SiteList, [Value] ) )
+			        RETURN
+			            COUNTROWS (
+			                FILTER (
+			                    RolloutList,
+			                    RolloutList[SITE_CODE_OLD] = SiteCode
+			                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License" } )
+			                )
+			            )
+			    )
+			RETURN
+			    IF ( RelocateRows > 0, "2. Relocation Required", "1. No Relocation Required" )
+		dataType: string
+		lineageTag: 20e65cd2-a9e6-583f-a89b-a978f334346a
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI4 =
+			VAR LastPaid = 'RENEW CONTRACT TASK'[KPI4_LastPaidMonth]
+			VAR AsOf = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] )
+			VAR MonthsBehind = DATEDIFF ( LastPaid, AsOf, MONTH )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( LastPaid ), 0,
+			        MonthsBehind <= 1, 3,
+			        MonthsBehind = 2, 2,
+			        1
+			    )
+		dataType: int64
+		formatString: 0
+		lineageTag: 62ce5b2e-b327-5854-af89-bcdc6b7b0c17
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI4_CATEGORY =
+			VAR LastPaid = 'RENEW CONTRACT TASK'[KPI4_LastPaidMonth]
+			VAR AsOf = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] )
+			VAR MonthsBehind = DATEDIFF ( LastPaid, AsOf, MONTH )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( LastPaid ), "4. No Data",
+			        MonthsBehind <= 1, "1. Within 0-1 Month",
+			        MonthsBehind = 2, "2. Overdue 2 Months",
+			        "3. Overdue > 2 Months"
+			    )
+		dataType: string
+		lineageTag: 718c32a3-73b8-54f0-849c-f1b241c04556
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI5 =
+			VAR G = 'RENEW CONTRACT TASK'[KPI5_VAT_GROUP]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( G ), 0, G = 1, 3, G = 2, 2, G = 3, 1, 0 )
+		dataType: int64
+		formatString: 0
+		lineageTag: b346bfb5-f58a-545e-9d80-550f6a3ed0d6
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI5_CATEGORY =
+			VAR G = 'RENEW CONTRACT TASK'[KPI5_VAT_GROUP]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( G ), "5. No Data",
+			        G = 1, "1. Within 60 Days",
+			        G = 2, "2. 61-120 Days",
+			        G = 3, "3. Overdue > 120 Days",
+			        "4. No/Expired Invoice"
+			    )
+		dataType: string
+		lineageTag: 37f8ca1e-9a7c-5ae4-904a-fbba038f0446
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI6 =
+			VAR Matched = NOT ISBLANK ( 'RENEW CONTRACT TASK'[KPI6_Matched_Code] )
+			VAR Latest = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_STATUS_LATEST]
+			VAR Pending = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_PAYMENTS_PENDING]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT Matched || Latest = "CANCELLED", 0,
+			        NOT ISBLANK ( Latest ) && Pending = 0, 3,
+			        0
+			    )
+		dataType: int64
+		formatString: 0
+		lineageTag: 83cec971-ad69-5e56-aa4c-da5e996adf70
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI6_CATEGORY =
+			VAR Matched = NOT ISBLANK ( 'RENEW CONTRACT TASK'[KPI6_Matched_Code] )
+			VAR Latest = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_STATUS_LATEST]
+			VAR Pending = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_PAYMENTS_PENDING]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT Matched || Latest = "CANCELLED", "3. No Data",
+			        NOT ISBLANK ( Latest ) && Pending = 0, "1. Settled",
+			        "2. Pending"
+			    )
+		dataType: string
+		lineageTag: b0f22603-8e37-58a2-a6a2-72111b37ebf3
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ปีที่สัญญาเดิมหมด' =
+			IF (
+			    ISBLANK ( 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE] ),
+			    BLANK (),
+			    VAR y = YEAR ( 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE] )
+			    RETURN IF ( y >= 2021 && y <= 2029, FORMAT ( y, "0" ), "อื่น ๆ" )
+			)
+		dataType: string
+		lineageTag: 32243396-d34d-55e9-847d-4263fe7ae243
+		isDataTypeInferred
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'RENEW CONTRACT TASK' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\USER\Desktop\Claude Code\DENEB\OwnVisual\pbip_vendor_kpi_real\data\renew.csv"), [Delimiter = ",", Columns = 210, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Promoted, {{"KPI1", "KPI1_RAW"}, {"KPI1_CATEGORY", "KPI1_CATEGORY_RAW"}, {"KPI3", "KPI3_CSV"}, {"KPI3 Category", "KPI3 Category_CSV"}}),
+				    Blanked = Table.ReplaceValue(Renamed, "", null, Replacer.ReplaceValue, Table.ColumnNames(Renamed)),
+				    Typed = Table.TransformColumnTypes(Blanked, {{"TASK_ID", type text}, {"TYPE", Int64.Type}, {"PROCESS_TYPE", type text}, {"TASK_STATUS", type text}, {"PC_STATUS", type text}, {"CONTRACT_ID", type text}, {"CONTRACT_CODE", type text}, {"CONTRACT_START_DATE_CHAR", type date}, {"CONTRACT_END_DATE_CHAR", type date}, {"XCONTRACT_TYPE", type text}, {"XCONTRACT_STATUS", type text}, {"LOCATION_ID", type text}, {"SUBCONTRACTOR", type text}, {"SUB_BOOKED_DATE", type text}, {"CREATED_DOC_DATE", type text}, {"SUBMIT_LETTER_DATE", type text}, {"SUBMIT_LL_RESPONSE_DATE", type text}, {"SUBMIT_NEGOTIATE_DATE", type text}, {"SUBMIT_PC_DATE", type text}, {"APPROVED_LOCATION_DATE", type text}, {"SUBMIT_DRAFT_CONTRACT_DATE", type text}, {"ISSUE_CONTRACT_DATE", type text}, {"ISSUE_CHQ_DATE", type text}, {"SUBMIT_SIGNED_CONTRACT_DATE", type date}, {"SUBMIT_CHQ_RECEIPT_DATE", type text}, {"APPROVED_SIGNED_CONTRACT_DATE", type text}, {"COMPLETED_CONTRACT_DATE", type date}, {"CANCELLED_TASK_DATE", type text}, {"START_CANCEL_CONTRACT_PROCESS", type text}, {"CANCELLED_CONTRACT_DATE", type text}, {"OLD_CONTRACT_ID", type text}, {"OLD_CONTRACT_CODE", type text}, {"OLD_PARENT_CONTRACT_ID", type text}, {"SUB_PROCESS_TYPE", type text}, {"SAR_TASK_NO", type text}, {"EFFECTIVE_DATE", type date}, {"REMARK", type text}, {"PRE_CONTRACT_NO", type text}, {"NEGOTIATION_STATUS_DESC", type text}, {"REASON", type text}, {"HOST_NAME", type text}, {"CAT_TRANSFER_DESC", type text}, {"SUBCONTRACTOR_NAME", type text}, {"MENTOR", type text}, {"EMS_NO", type text}, {"MODIFY_USER", type text}, {"MODIFY_DATE", type text}, {"OLD_LOCATION_DETAIL", type text}, {"LOC_TYPE", type text}, {"SITE_TYPE", type text}, {"GEO_REGION", type text}, {"IS_VALID", type text}, {"ASSIGN_STATUS", type text}, {"PROCESS_STATUS", type text}, {"OLD_COMPANY_NAME", type text}, {"OLD_CONTRACT_START_DATE", type date}, {"OLD_CONTRACT_END_DATE", type date}, {"OLD_CONTRACT_TYPE_NAME", type text}, {"OLD_CONTRACT_STATUS", type text}, {"OLD_LOCATION_LIST", type text}, {"NEW_COMPANY_NAME", type text}, {"NEW_CONTRACT_START_DATE", type date}, {"NEW_CONTRACT_END_DATE", type date}, {"NEW_CONTRACT_TYPE", type text}, {"NEW_CONTRACT_STATUS", type text}, {"NEW_LOCATION_LIST", type text}, {"GROUP", type text}, {"SUB_STAGE", type text}, {"RESPONSIBLE", type text}, {"STEP_V3_Y26", type text}, {"SITE_TYPE_EDIT", type text}, {"SUB_GROUP", type text}, {"CONTRACT_NAME", type text}, {"CONTRACT_SITE_TYPE", type text}, {"LANDLOAD_NAME", type text}, {"LANDLOAD_TYPE", type text}, {"OLD_CONTRACT_NAME", type text}, {"OLD_CONTRACT_SITE_TYPE", type text}, {"OLD_LANDLOAD_NAME", type text}, {"OLD_LANDLOAD_TYPE", type text}, {"UPDATED_DATE", type date}, {"MONTH_OLD_CONTRACT_END", type text}, {"MONTHNO_OLD_CONTRACT_END", Int64.Type}, {"Key_New_middle", type text}, {"Key_Old_middle", type text}, {"Sort_Step_V3", type text}, {"NG_TRUE", type text}, {"Sub_New", type text}, {"BFKT", type text}, {"Site Corporate", type text}, {"OLD_CONTRACT_CODE_LIST", type text}, {"Priority", type text}, {"LOCATION_ID_LOOKUP", type text}, {"FLASH_Matched_Code", type text}, {"FLASH_Match_Via", type text}, {"FLASH_CUR_LOC_CODE", type text}, {"FLASH_SWAP_FROM_LOC_CODE", type text}, {"FLASH_SWAP_TO_LOC_CODE", type text}, {"FLASH_REGIONAL_HEAD_CODE", type text}, {"FLASH_TYPE", type text}, {"FLASH_SUB_PROJECT", type text}, {"FLASH_PRIORITY", type text}, {"SMT_Matched_Code", type text}, {"SMT_Match_Via", type text}, {"SMT_EApproval Doc ID", type text}, {"NEWLOCATION_Matched_Code", type text}, {"NEWLOCATION_Match_Via", type text}, {"NEWLOCATION_SITE_NODE_TOPOLOGY", type text}, {"NEWLOCATION_SITE_CORPORATE", type text}, {"Risk_Analysis", type text}, {"Reject", type text}, {"SLA Days", Int64.Type}, {"REJECT_REASON", type text}, {"REJECT_FLAG", type text}, {"NEWLOCATION_BEST_GRADE", type text}, {"NODE FLAG", type text}, {"NEWLOCATION_REGIONAL_HEAD_CODE", type text}, {"GROUP SHORT", type text}, {"ROW_KEY", type text}, {"Progress", type text}, {"SMT_STATUS", type text}, {"LATEST_UPDATE", type date}, {"LATEST_UPDATE_2ND", type date}, {"Latest_to_Previous_Days", Int64.Type}, {"Aging_Days", Int64.Type}, {"SUB_NEW_Filter", type text}, {"PAYMENT_INFO", type text}, {"TOTAL_AMOUNT", type number}, {"OLD_PAYMENT_INFO", type text}, {"OLD_TOTAL_AMOUNT", type number}, {"Real Tentative", type date}, {"Contract_Status", type text}, {"Tentative Status", type text}, {"Risk_Site_Issue", type text}, {"YearWeek", Int64.Type}, {"YearWeek_Tentative", Int64.Type}, {"Section", type text}, {"LEASE_INFO", type text}, {"LEASE_AMOUNT", type number}, {"OLD_LEASE_INFO", type text}, {"OLD_LEASE_AMOUNT", type number}, {"Aging Group", type text}, {"Task Status", type text}, {"AMOUNT_PERCENT_CHANGE", type number}, {"AGING_DAY", Int64.Type}, {"AGING_GROUP", type text}, {"REJECT_REASON_FLAG", type text}, {"AMOUNT_PERCENT_CHANGE_CHAR", type text}, {"Contract_Status_NEW", type text}, {"Days_Expired", Int64.Type}, {"Days_Expired_Group", type text}, {"Days_Expired_Sort", Int64.Type}, {"Target Complete", type date}, {"REJECT_DATE", type date}, {"REJECT_BY", type text}, {"REJECT_DATE_ONLY", type date}, {"OLD_PROVINCE", type text}, {"OLD_AMPHUR", type text}, {"OLD_TAMBOL", type text}, {"NEW_PROVINCE", type text}, {"NEW_AMPHUR", type text}, {"NEW_TAMBOL", type text}, {"ROW_KEY.1", type text}, {"Tentative plan vendor", type text}, {"Revise plan", type text}, {"category issue", type text}, {"Category issue use This", type text}, {"Remark issue", type text}, {"Risk", type text}, {"Next Action Shot", type text}, {"Need Support", type text}, {"Tentative  Complete", type text}, {"Plan actual Nov ", type text}, {"Tentative Date", type date}, {"Revise Date", type date}, {"SMT_STATUS.1", type text}, {"Target", type text}, {"LE vendor ( Month)", type text}, {"Relocate (Risk by vendor )", type text}, {"Cluster KPI", type text}, {"Task NG", type text}, {"Map รายชื่อผู้รับผิดชอบงาน", type text}, {"Tentative NextAction", type text}, {"Target 2027", type text}, {"verify", type text}, {"A lookup", type text}, {"A lookup 2", type text}, {"Month", type text}, {"Final Deadline Date", Int64.Type}, {"KPI Target", type text}, {"Pending lead time", type number}, {"G_Next Action after Presented", type text}, {"Reason Group Details", type text}, {"Contract Expire Period", type text}, {"Remark Relocate", Int64.Type}, {"KPI1_RAW", type number}, {"KPI1_CATEGORY_RAW", type text}, {"KPI1_CATEGORY_SORT", Int64.Type}, {"KPI2", Int64.Type}, {"KPI2_CATEGORY", type text}, {"KPI3_CSV", Int64.Type}, {"KPI3 Category_CSV", type text}, {"KEY NEW", type text}, {"KPI4_LastPaidMonth", type date}, {"KPI5_VAT_GROUP", type number}, {"KPI5_VAT_WORST_PAY_DATE", type date}, {"KPI5_Match_Via", type text}, {"KPI6_Matched_Code", type text}, {"KPI6_DEPOSIT_STATUS_LATEST", type text}, {"KPI6_DEPOSIT_PAYMENTS_PENDING", type number}}, "en-US"),
+				    Indexed = Table.AddIndexColumn(Typed, "ROW_NO", 1, 1, Int64.Type)
+				in
+				    Indexed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

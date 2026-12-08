@@ -1,0 +1,73 @@
+แก้ KPI4 KPI5 KPI6 (ฟ้า 09/12/2026)
+สาเหตุ: คอลัมน์จาก LOOKUP เป็นข้อความ สูตรเดิมเทียบกับตัวเลขเลย ERROR
+สูตรนี้แปลงเป็นข้อความก่อน (& "") แล้วค่อยแปลงเป็นตัวเลขหรือวันที่ ใช้ได้ทั้งตอนเป็นข้อความหรือเป็นตัวเลข
+วิธีวาง: คลิกหัวคอลัมน์ KPI5 (ที่ ERROR) แล้ววางทับทั้งหมดในช่องสูตร กด Enter ทำแบบเดียวกันทีละตัว 6 ตัว
+
+────────────────────────────────────────────────────────────
+KPI5 =
+VAR T = 'RENEW CONTRACT TASK'[KPI5_VAT_GROUP] & ""
+VAR G = IF ( T = "", BLANK (), VALUE ( T ) )
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( G ), 0, G = 1, 3, G = 2, 2, G = 3, 1, 0 )
+
+────────────────────────────────────────────────────────────
+KPI5_CATEGORY =
+VAR T = 'RENEW CONTRACT TASK'[KPI5_VAT_GROUP] & ""
+VAR G = IF ( T = "", BLANK (), VALUE ( T ) )
+RETURN
+    SWITCH ( TRUE (),
+        ISBLANK ( G ), "5. No Data",
+        G = 1, "1. Within 60 Days",
+        G = 2, "2. 61-120 Days",
+        G = 3, "3. Overdue > 120 Days",
+        "4. No/Expired Invoice" )
+
+────────────────────────────────────────────────────────────
+KPI4 =
+VAR T = 'RENEW CONTRACT TASK'[KPI4_LastPaidMonth] & ""
+VAR LastPaid = IF ( T = "", BLANK (), DATEVALUE ( T ) )
+VAR AsOf = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] )
+VAR MonthsBehind = DATEDIFF ( LastPaid, AsOf, MONTH )
+RETURN
+    SWITCH ( TRUE (),
+        ISBLANK ( LastPaid ), 0,
+        MonthsBehind <= 1, 3,
+        MonthsBehind = 2, 2,
+        1 )
+
+────────────────────────────────────────────────────────────
+KPI4_CATEGORY =
+VAR T = 'RENEW CONTRACT TASK'[KPI4_LastPaidMonth] & ""
+VAR LastPaid = IF ( T = "", BLANK (), DATEVALUE ( T ) )
+VAR AsOf = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] )
+VAR MonthsBehind = DATEDIFF ( LastPaid, AsOf, MONTH )
+RETURN
+    SWITCH ( TRUE (),
+        ISBLANK ( LastPaid ), "4. No Data",
+        MonthsBehind <= 1, "1. Within 0-1 Month",
+        MonthsBehind = 2, "2. Overdue 2 Months",
+        "3. Overdue > 2 Months" )
+
+────────────────────────────────────────────────────────────
+KPI6 =
+VAR Matched = ( 'RENEW CONTRACT TASK'[KPI6_Matched_Code] & "" ) <> ""
+VAR Latest = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_STATUS_LATEST] & ""
+VAR P = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_PAYMENTS_PENDING] & ""
+VAR NoPending = IF ( P = "", FALSE (), VALUE ( P ) = 0 )
+RETURN
+    SWITCH ( TRUE (),
+        NOT Matched || Latest = "CANCELLED", 0,
+        Latest <> "" && NoPending, 3,
+        0 )
+
+────────────────────────────────────────────────────────────
+KPI6_CATEGORY =
+VAR Matched = ( 'RENEW CONTRACT TASK'[KPI6_Matched_Code] & "" ) <> ""
+VAR Latest = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_STATUS_LATEST] & ""
+VAR P = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_PAYMENTS_PENDING] & ""
+VAR NoPending = IF ( P = "", FALSE (), VALUE ( P ) = 0 )
+RETURN
+    SWITCH ( TRUE (),
+        NOT Matched || Latest = "CANCELLED", "3. No Data",
+        Latest <> "" && NoPending, "1. Settled",
+        "2. Pending" )

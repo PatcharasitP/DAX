@@ -1,0 +1,35 @@
+หน้า KPI VENDOR ไปใช้ในไฟล์ RENEWAL DASHBOARD & SAR REPORT_V2 (ฟ้า 09/12/2026)
+ไม่ต้องแก้ Query เพิ่มแล้ว ทำ 4 ขั้นนี้
+
+ขั้น 1  นำเข้าวิชวลของเรา 3 ตัว (โฟลเดอร์ 1_วิชวล)
+  แผง Visualizations กด ... (Get more visuals) > Import a visual from a file เลือกทีละไฟล์
+  kpiStatusCard 0.2.13.0 = การ์ด K1 ถึง K6
+  masterTable 0.9.9.0     = ตารางรายละเอียด
+  statusTimeline 1.1.1.2  = Timeline สีตามกลุ่ม
+
+ขั้น 2  วางสูตร (ไฟล์ 2_สูตร_DAX.txt ; KPI4 KPI5 KPI6 ใช้ไฟล์ 2b แทน ถ้าตัวใน 2 ขึ้น ERROR)
+  ส่วน A = New column ในตาราง RENEW CONTRACT TASK (ถ้าวาง KPI1-6_ครบ แล้ว ข้ามตัวที่มีแล้วได้)
+  ส่วน B = New measure ทุกตัว (Avg KPI, Vendor Score, Vendor Rank, Jobs, K1 Color ถึง K6 Color, K3 Share ถึง K6 Share ...)
+  ชื่อต้องตรงเป๊ะทุกตัวอักษร วิชวลผูกด้วยชื่อ
+  เสร็จแล้ว: KPI1_CATEGORY > Sort by column > KPI1_CATEGORY_SORT
+
+ขั้น 3  ก็อปหน้ารายงาน (โฟลเดอร์ 3_หน้ารายงาน)
+  ก่อนวาง ตั้งขนาดหน้าในไฟล์ V2: Format > Canvas settings > Custom  หน้า 1 = 1600 x 3270 , หน้า 2 = 1600 x 2630
+  (วางก่อนตั้งขนาด วิชวลจะซ้อนกัน ตั้งทีหลังไม่คืน ต้องลบแล้ววางใหม่)
+  เปิด VendorKpiReal.pbip (ข้อมูลจะว่าง ไม่ต้องกด Refresh ไม่ต้องสนใจ error ข้อมูล)
+  ไปหน้า KPI VENDOR กด Ctrl+A แล้ว Ctrl+C
+  สลับไปไฟล์ V2 สร้างหน้าใหม่ กด Ctrl+V
+  ทำซ้ำกับหน้า KPI VENDOR (แบบเลือกกราฟตาม KPI)
+
+ขั้น 4  เช็ก
+  ตารางอันดับ Vendor ขึ้นครบทุก Vendor และคะแนนตรงกับที่ฟ้าส่งในแชต
+  การ์ด K1 ถึง K6 มีตัวเลข ไม่ขึ้นกากบาท
+  วิชวลไหนขึ้นกากบาทหรือ "Can't display" = ชื่อฟิลด์ไม่ตรง ดูไฟล์ 4_วิชวลผูกฟิลด์อะไร.md แล้วลากฟิลด์ใส่ใหม่
+
+ข้อควรรู้
+  นำเข้า .pbiviz ไม่ได้ ให้ก็อปไฟล์ไปโฟลเดอร์ที่ชื่อไม่มีภาษาไทย เช่น C:\temp
+  Timeline K4 K5 ไม่ขึ้น: เปลี่ยน Data type ของ KPI4_LastPaidMonth และ KPI5_VAT_WORST_PAY_DATE เป็น Date
+  measure อยู่ตารางอื่นแล้ววิชวลกากบาท: ย้าย Home table ของ measure ตัวนั้นเป็น RENEW CONTRACT TASK
+  คลิกแถวในตารางอันดับ ทั้งหน้าจะกรองตาม Vendor นั้น คลิกซ้ำเพื่อยกเลิก
+  ตารางรายละเอียดผูกคอลัมน์ ROW_NO (เลขแถว) ไฟล์ V2 ไม่มี ตารางจะขึ้นกากบาท ลากช่อง "แถวที่" ออกแล้วจะใช้ได้ แต่ถ้ามีแถวที่ค่าทุกช่องซ้ำกันจะรวมเป็นแถวเดียว
+  KPI1 ใช้ TODAY() งานสัญญาปี 2027 จะย้ายจาก On Track ไป Overdue เองเมื่อเลยเป้า ตัวเลข K1 ขยับทุกวัน

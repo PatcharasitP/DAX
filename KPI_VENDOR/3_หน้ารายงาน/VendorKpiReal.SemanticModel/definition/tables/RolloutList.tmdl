@@ -1,0 +1,32 @@
+table RolloutList
+	lineageTag: 967c2834-144f-570c-87bc-77c613c21022
+
+	column SITE_CODE_OLD
+		dataType: string
+		lineageTag: f6cc7d61-8e49-5be8-8c8a-cdc1549dacd8
+		summarizeBy: none
+		sourceColumn: SITE_CODE_OLD
+
+		annotation SummarizationSetBy = User
+
+	column JOB_TYPE
+		dataType: string
+		lineageTag: ea35b2ac-3c07-5381-9f9e-60c8d55adccb
+		summarizeBy: none
+		sourceColumn: JOB_TYPE
+
+		annotation SummarizationSetBy = User
+
+	partition RolloutList = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\USER\Desktop\Claude Code\DENEB\OwnVisual\pbip_vendor_kpi_real\data\rollout.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"SITE_CODE_OLD", type text}, {"JOB_TYPE", type text}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

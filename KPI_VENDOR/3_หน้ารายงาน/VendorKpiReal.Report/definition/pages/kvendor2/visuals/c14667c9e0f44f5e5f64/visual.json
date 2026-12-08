@@ -1,0 +1,273 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "c14667c9e0f44f5e5f64",
+  "position": {
+    "x": 452,
+    "y": 746,
+    "z": 21,
+    "height": 300,
+    "width": 420,
+    "tabOrder": 21
+  },
+  "visual": {
+    "visualType": "kpiStatusCardDBE8F112D26C49BDAB8A0248F1E54E81",
+    "query": {
+      "queryState": {
+        "breakdown": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI1_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI1_CATEGORY",
+              "nativeQueryRef": "KPI1_CATEGORY"
+            }
+          ]
+        },
+        "value": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Jobs"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Jobs",
+              "nativeQueryRef": "Jobs",
+              "displayName": "K1 สัญญาหมดตั้งแต่ปี 2027"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "breakdown": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'rating'"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
+                }
+              }
+            },
+            "names": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Completed Early,Completed On Time,Stage 3 - Overdue,Stage 2 - Overdue,Stage 1 - Overdue'"
+                }
+              }
+            },
+            "scores": {
+              "expr": {
+                "Literal": {
+                  "Value": "'3,2,1.5,0.5,0'"
+                }
+              }
+            },
+            "topK": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "headline": {
+              "expr": {
+                "Literal": {
+                  "Value": "'avg'"
+                }
+              }
+            },
+            "stars": {
+              "expr": {
+                "Literal": {
+                  "Value": "'off'"
+                }
+              }
+            },
+            "goodMark": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "barColor": {
+              "expr": {
+                "Literal": {
+                  "Value": "'status'"
+                }
+              }
+            },
+            "showOutside": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "baseLabel": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Total'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "colors": [
+        {
+          "properties": {
+            "good": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#63BE7B'"
+                    }
+                  }
+                }
+              }
+            },
+            "warn": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFEB84'"
+                    }
+                  }
+                }
+              }
+            },
+            "bad": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F8696B'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'K1 สัญญาหมดตั้งแต่ปี 2027 คะแนนเฉลี่ยเต็ม 3 แท่งจำนวนและเปอร์เซ็นต์ต่อกลุ่ม คลิกแท่งเพื่อกรองตารางรายการงานด้านล่าง'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "6bc65bb7a6469df617f0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "RENEW CONTRACT TASK"
+              }
+            },
+            "Property": "OLD_CONTRACT_END_DATE"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "RENEW CONTRACT TASK",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 2,
+                  "Left": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "t"
+                        }
+                      },
+                      "Property": "OLD_CONTRACT_END_DATE"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "datetime'2027-01-01T00:00:00'"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

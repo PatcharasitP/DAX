@@ -1,0 +1,17 @@
+{
+		"version": "0.2.13.0",
+		"author": {"name":"Local lab build","email":"lab@example.com"},
+		"resources": [
+			{
+				"resourceId": "rId0",
+				"sourceType": 5,
+				"file": "resources/kpiStatusCardDBE8F112D26C49BDAB8A0248F1E54E81.pbiviz.json"
+			}
+		],
+		"visual": {"name":"kpiStatusCard","displayName":"KPI Status Card","guid":"kpiStatusCardDBE8F112D26C49BDAB8A0248F1E54E81","visualClassName":"Visual","version":"0.2.13.0","description":"KPI cards with target, previous period arrow, good direction rules (higher or lower is better), status override from DAX, stale data badge and a Thai summary sentence. One card per category (up to 12). Optional breakdown bars per card and a rating mode (weighted average and good-level share from level counts). No network calls. Not certified.","supportUrl":"https://example.com/kpi-status-card-lab","gitHubUrl":""},
+		"metadata": {
+			"pbivizjson": {
+				"resourceId": "rId0"
+			}
+		}
+	}

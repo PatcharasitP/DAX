@@ -1,0 +1,64 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "a1a52be08c6acd27121c",
+  "position": {
+    "x": 24,
+    "y": 0,
+    "z": 10,
+    "height": 76,
+    "width": 1552,
+    "tabOrder": 10
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "KPI VENDOR (ข้อมูลจริง RENEW)",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#252423",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "ทุก KPI ให้คะแนน 0 ถึง 3 ยิ่งมากยิ่งดี สีเขียว = ดี สีแดง = ต้องตาม เริ่มต้นแสดงทุกแถวไม่กรองอะไร กรองเองได้ที่แผง Filters (เช่น ปีที่สัญญาเดิมหมด , Cancelled Task , No Assign)",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#6E6864"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

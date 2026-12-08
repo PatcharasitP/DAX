@@ -1,0 +1,221 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "8287129d11e1cea4f6b5",
+  "position": {
+    "x": 24,
+    "y": 1056,
+    "z": 23,
+    "height": 300,
+    "width": 500,
+    "tabOrder": 23
+  },
+  "visual": {
+    "visualType": "kpiStatusCardDBE8F112D26C49BDAB8A0248F1E54E81",
+    "query": {
+      "queryState": {
+        "breakdown": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI2_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI2_CATEGORY",
+              "nativeQueryRef": "KPI2_CATEGORY"
+            }
+          ]
+        },
+        "value": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Jobs"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Jobs",
+              "nativeQueryRef": "Jobs",
+              "displayName": "K2 ค่าเช่าขึ้นไม่เกิน"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "breakdown": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'rating'"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
+                }
+              }
+            },
+            "names": {
+              "expr": {
+                "Literal": {
+                  "Value": "'1. Decreased,2. No Change,3. Within 3%,4. Within 5%,5. Above 5%'"
+                }
+              }
+            },
+            "scores": {
+              "expr": {
+                "Literal": {
+                  "Value": "'3,3,3,2,1'"
+                }
+              }
+            },
+            "topK": {
+              "expr": {
+                "Literal": {
+                  "Value": "3D"
+                }
+              }
+            },
+            "headline": {
+              "expr": {
+                "Literal": {
+                  "Value": "'avg'"
+                }
+              }
+            },
+            "stars": {
+              "expr": {
+                "Literal": {
+                  "Value": "'off'"
+                }
+              }
+            },
+            "goodMark": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "barColor": {
+              "expr": {
+                "Literal": {
+                  "Value": "'status'"
+                }
+              }
+            },
+            "showOutside": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "baseLabel": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Total'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "colors": [
+        {
+          "properties": {
+            "good": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#63BE7B'"
+                    }
+                  }
+                }
+              }
+            },
+            "warn": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFEB84'"
+                    }
+                  }
+                }
+              }
+            },
+            "bad": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F8696B'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'K2 ค่าเช่าขึ้นไม่เกิน คะแนนเฉลี่ยเต็ม 3 แท่งจำนวนและเปอร์เซ็นต์ต่อกลุ่ม คลิกแท่งเพื่อกรองตารางรายการงานด้านล่าง'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

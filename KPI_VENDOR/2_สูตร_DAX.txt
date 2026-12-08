@@ -1,0 +1,507 @@
+// model_for_true.dax : DAX พร้อมวางสำหรับไฟล์จริง (สร้างจาก TMDL ของ VendorKpiReal ด้วย tools/export_true_dax.py)
+// KPI1 KPI1_CATEGORY KPI1_CATEGORY_SORT KPI2 KPI2_CATEGORY อยู่ต้นส่วน A (สูตรเดิมของพี่ ใช้ TODAY() ผลจะเปลี่ยนตามวัน) ส่วนที่เหลือทุกสูตรอ้าง [KPI1] ไม่มี _RAW
+// ลำดับวาง: ส่วน A (New column) ก่อน แล้วส่วน B (New measure) ; แต่ละบล็อกวางทีละอัน ชื่อก่อนเครื่องหมาย = คือชื่อที่ตั้ง
+
+// ==================== A. CALCULATED COLUMN (ตาราง 'RENEW CONTRACT TASK') ====================
+
+// COLUMN KPI1 : สูตรเดิมของพี่ปอนด์ (KPI1-6_ครบ.txt) ค่าว่างเป็น 0 / No Data / 13 ; ไฟล์ V2_FINAL ไม่มีคอลัมน์นี้
+KPI1 =
+VAR EndDate = 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE]
+
+VAR DoneDate = 'RENEW CONTRACT TASK'[COMPLETED_CONTRACT_DATE]
+
+VAR GroupText = TRIM('RENEW CONTRACT TASK'[GROUP])
+
+VAR Stage = LEFT(GroupText, 1)
+
+VAR TodayDate = TODAY()
+
+VAR Is2027Plus = NOT ISBLANK(EndDate) && YEAR(EndDate) >= 2027
+
+VAR TargetDate = EDATE(EndDate, -6)
+
+VAR IsTargetNotExpire = TodayDate <= TargetDate
+
+VAR IsTargetExpire = TodayDate > TargetDate && TodayDate <= EndDate
+
+VAR IsContractExpire = TodayDate > EndDate
+
+VAR IsComplete = GroupText = "4.Completed"
+
+RETURN
+SWITCH(
+	TRUE,
+
+-- 2026 AND BELOW
+	ISBLANK(EndDate), 0,
+	NOT Is2027Plus && Stage = "1", 0.5,
+	NOT Is2027Plus && Stage = "2", 1,
+	NOT Is2027Plus && Stage = "3", 2,
+	NOT Is2027Plus && IsComplete, 3,
+
+--2027 ONWARDS: Completed Scoring
+	Is2027Plus && IsComplete && ISBLANK(DoneDate), 0,
+	Is2027Plus && IsComplete && DoneDate <= TargetDate, 3,
+	Is2027Plus && IsComplete && DoneDate <= EndDate, 2,
+	Is2027Plus && IsComplete, 1,
+
+--2027 ONWARDS: Contract Expire
+	Is2027Plus && IsContractExpire && Stage IN {"1", "2", "3"}, 0,
+
+--2027 ONWARDS: Target Expire
+	Is2027Plus && IsTargetExpire && Stage = "1", 0,
+	Is2027Plus && IsTargetExpire && Stage = "2", 0.5,
+	Is2027Plus && IsTargetExpire && Stage = "3", 1.5,
+
+--2027 2027 ONWARDS: Target Not Expire
+	Is2027Plus && IsTargetNotExpire && Stage = "1", 0.5,
+	Is2027Plus && IsTargetNotExpire && Stage = "2", 1,
+	Is2027Plus && IsTargetNotExpire && Stage = "3", 2,
+
+	0
+)
+
+// COLUMN KPI1_CATEGORY : สูตรเดิมของพี่ปอนด์ (KPI1-6_ครบ.txt) ค่าว่างเป็น 0 / No Data / 13 ; ไฟล์ V2_FINAL ไม่มีคอลัมน์นี้
+KPI1_CATEGORY =
+VAR EndDate = 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE]
+
+VAR DoneDate = 'RENEW CONTRACT TASK'[COMPLETED_CONTRACT_DATE]
+
+VAR GroupText = TRIM('RENEW CONTRACT TASK'[GROUP])
+
+VAR Stage = LEFT(GroupText, 1)
+
+VAR TodayDate = TODAY()
+
+VAR Is2027Plus = NOT ISBLANK(EndDate) && YEAR(EndDate) >= 2027
+
+VAR TargetDate = EDATE(EndDate, -6)
+
+VAR IsTargetNotExpire = TodayDate <= TargetDate
+
+VAR IsTargetExpire = TodayDate > TargetDate && TodayDate <= EndDate
+
+VAR IsContractExpire = TodayDate > EndDate
+
+VAR IsComplete = GroupText = "4.Completed"
+
+RETURN
+SWITCH(
+	TRUE(),
+
+-- 2026 AND BELOW
+	ISBLANK(EndDate), "No Data",
+	NOT Is2027Plus && Stage = "1", "Stage 1",
+	NOT Is2027Plus && Stage = "2", "Stage 2",
+	NOT Is2027Plus && Stage = "3", "Stage 3",
+	NOT Is2027Plus && IsComplete, "Completed",
+
+-- 2027 ONWARDS: COMPLETED SCORING
+	Is2027Plus && IsComplete && ISBLANK(DoneDate), "Completed - Missing Date",
+	Is2027Plus && IsComplete && DoneDate <= TargetDate, "Completed Early",
+	Is2027Plus && IsComplete && DoneDate <= EndDate, "Completed On Time",
+	Is2027Plus && IsComplete, "Completed Late",
+
+-- 2027 ONWARDS: CONTRACT EXPIRE
+	Is2027Plus && IsContractExpire && Stage IN {"1", "2", "3"}, "Contract Expired",
+
+-- 2027 ONWARDS: TARGET EXPIRE
+	Is2027Plus && IsTargetExpire && Stage = "1", "Stage 1 - Overdue",
+	Is2027Plus && IsTargetExpire && Stage = "2", "Stage 2 - Overdue",
+	Is2027Plus && IsTargetExpire && Stage = "3", "Stage 3 - Overdue",
+
+ -- 2027 ONWARDS: TARGET NOT EXPIRE
+	Is2027Plus && IsTargetNotExpire && Stage = "1", "Stage 1 - On Track",
+	Is2027Plus && IsTargetNotExpire && Stage = "2", "Stage 2 - On Track",
+	Is2027Plus && IsTargetNotExpire && Stage = "3", "Stage 3 - On Track",
+
+	"No Data"
+)
+
+// COLUMN KPI1_CATEGORY_SORT : สูตรเดิมของพี่ปอนด์ (KPI1-6_ครบ.txt) ค่าว่างเป็น 0 / No Data / 13 ; ไฟล์ V2_FINAL ไม่มีคอลัมน์นี้ ; แล้วตั้ง KPI1_CATEGORY > Sort by column > KPI1_CATEGORY_SORT
+KPI1_CATEGORY_SORT =
+VAR EndDate =
+    'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE]
+
+VAR DoneDate =
+    'RENEW CONTRACT TASK'[COMPLETED_CONTRACT_DATE]
+
+VAR GroupText =
+    TRIM('RENEW CONTRACT TASK'[GROUP])
+
+VAR Stage =
+    LEFT(GroupText, 1)
+
+VAR TodayDate =
+    TODAY()
+
+VAR Is2027Plus =
+    NOT ISBLANK(EndDate)
+        && YEAR(EndDate) >= 2027
+
+VAR TargetDate =
+    EDATE(EndDate, -6)
+
+VAR IsTargetNotExpire =
+    TodayDate <= TargetDate
+
+VAR IsTargetExpire =
+    TodayDate > TargetDate
+        && TodayDate <= EndDate
+
+VAR IsContractExpire =
+    TodayDate > EndDate
+
+VAR IsComplete =
+    GroupText = "4.Completed"
+
+RETURN
+SWITCH(
+    TRUE(),
+
+    ISBLANK(EndDate), 13,
+
+    -- 2026 AND BELOW
+    NOT Is2027Plus && Stage = "1", 1,
+    NOT Is2027Plus && Stage = "2", 3,
+    NOT Is2027Plus && Stage = "3", 5,
+    NOT Is2027Plus && IsComplete, 12,
+
+    -- 2027 ONWARDS: COMPLETED
+    Is2027Plus && IsComplete && ISBLANK(DoneDate), 8,
+    Is2027Plus && IsComplete && DoneDate <= TargetDate, 9,
+    Is2027Plus && IsComplete && DoneDate <= EndDate, 10,
+    Is2027Plus && IsComplete, 11,
+
+    -- CONTRACT EXPIRE
+    Is2027Plus && IsContractExpire
+        && Stage IN {"1", "2", "3"}, 7,
+
+    -- TARGET EXPIRE
+    Is2027Plus && IsTargetExpire && Stage = "1", 2,
+    Is2027Plus && IsTargetExpire && Stage = "2", 4,
+    Is2027Plus && IsTargetExpire && Stage = "3", 6,
+
+    -- TARGET NOT EXPIRE
+    Is2027Plus && IsTargetNotExpire && Stage = "1", 1,
+    Is2027Plus && IsTargetNotExpire && Stage = "2", 3,
+    Is2027Plus && IsTargetNotExpire && Stage = "3", 5,
+
+    13
+)
+
+// COLUMN KPI2 : สูตรเดิมของพี่ปอนด์ (KPI1-6_ครบ.txt) ค่าว่างเป็น 0 / No Data / 13 ; ไฟล์ V2_FINAL ไม่มีคอลัมน์นี้
+KPI2 =
+  VAR PctChange = 'RENEW CONTRACT TASK'[AMOUNT_PERCENT_CHANGE]
+  RETURN
+      SWITCH (
+          TRUE (),
+          ISBLANK ( PctChange ), 0,
+          PctChange <= 3, 3,
+          PctChange <= 5, 2,
+          1
+      )
+
+// COLUMN KPI2_CATEGORY : สูตรเดิมของพี่ปอนด์ (KPI1-6_ครบ.txt) ค่าว่างเป็น 0 / No Data / 13 ; ไฟล์ V2_FINAL ไม่มีคอลัมน์นี้
+KPI2_CATEGORY =
+VAR PctChange =
+    'RENEW CONTRACT TASK'[AMOUNT_PERCENT_CHANGE]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( PctChange ), "6. No Data",
+        PctChange < 0, "1. Decreased",
+        PctChange = 0, "2. No Change",
+        PctChange <= 3, "3. Within 3%",
+        PctChange <= 5, "4. Within 5%",
+        "5. Above 5%"
+    )
+
+// COLUMN KPI3
+KPI3 =
+VAR SiteList =
+    SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'RENEW CONTRACT TASK'[LOCATION_ID], " [", "|" ), "]", "" ), ",", "|" )
+VAR RelocateRows =
+    SUMX (
+        GENERATESERIES ( 1, PATHLENGTH ( SiteList ) + 0 ),
+        VAR SiteCode = TRIM ( PATHITEM ( SiteList, [Value] ) )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    RolloutList,
+                    RolloutList[SITE_CODE_OLD] = SiteCode
+                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License" } )
+                )
+            )
+    )
+RETURN
+    IF ( RelocateRows > 0, 0, 3 )
+
+// COLUMN KPI3 Category
+'KPI3 Category' =
+VAR SiteList =
+    SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'RENEW CONTRACT TASK'[LOCATION_ID], " [", "|" ), "]", "" ), ",", "|" )
+VAR RelocateRows =
+    SUMX (
+        GENERATESERIES ( 1, PATHLENGTH ( SiteList ) + 0 ),
+        VAR SiteCode = TRIM ( PATHITEM ( SiteList, [Value] ) )
+        RETURN
+            COUNTROWS (
+                FILTER (
+                    RolloutList,
+                    RolloutList[SITE_CODE_OLD] = SiteCode
+                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License" } )
+                )
+            )
+    )
+RETURN
+    IF ( RelocateRows > 0, "2. Relocation Required", "1. No Relocation Required" )
+
+// COLUMN KPI4
+KPI4 =
+VAR LastPaid = 'RENEW CONTRACT TASK'[KPI4_LastPaidMonth]
+VAR AsOf = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] )
+VAR MonthsBehind = DATEDIFF ( LastPaid, AsOf, MONTH )
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( LastPaid ), 0,
+        MonthsBehind <= 1, 3,
+        MonthsBehind = 2, 2,
+        1
+    )
+
+// COLUMN KPI4_CATEGORY
+KPI4_CATEGORY =
+VAR LastPaid = 'RENEW CONTRACT TASK'[KPI4_LastPaidMonth]
+VAR AsOf = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] )
+VAR MonthsBehind = DATEDIFF ( LastPaid, AsOf, MONTH )
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( LastPaid ), "4. No Data",
+        MonthsBehind <= 1, "1. Within 0-1 Month",
+        MonthsBehind = 2, "2. Overdue 2 Months",
+        "3. Overdue > 2 Months"
+    )
+
+// COLUMN KPI5
+KPI5 =
+VAR G = 'RENEW CONTRACT TASK'[KPI5_VAT_GROUP]
+RETURN
+    SWITCH ( TRUE (), ISBLANK ( G ), 0, G = 1, 3, G = 2, 2, G = 3, 1, 0 )
+
+// COLUMN KPI5_CATEGORY
+KPI5_CATEGORY =
+VAR G = 'RENEW CONTRACT TASK'[KPI5_VAT_GROUP]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( G ), "5. No Data",
+        G = 1, "1. Within 60 Days",
+        G = 2, "2. 61-120 Days",
+        G = 3, "3. Overdue > 120 Days",
+        "4. No/Expired Invoice"
+    )
+
+// COLUMN KPI6
+KPI6 =
+VAR Matched = NOT ISBLANK ( 'RENEW CONTRACT TASK'[KPI6_Matched_Code] )
+VAR Latest = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_STATUS_LATEST]
+VAR Pending = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_PAYMENTS_PENDING]
+RETURN
+    SWITCH (
+        TRUE (),
+        NOT Matched || Latest = "CANCELLED", 0,
+        NOT ISBLANK ( Latest ) && Pending = 0, 3,
+        0
+    )
+
+// COLUMN KPI6_CATEGORY
+KPI6_CATEGORY =
+VAR Matched = NOT ISBLANK ( 'RENEW CONTRACT TASK'[KPI6_Matched_Code] )
+VAR Latest = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_STATUS_LATEST]
+VAR Pending = 'RENEW CONTRACT TASK'[KPI6_DEPOSIT_PAYMENTS_PENDING]
+RETURN
+    SWITCH (
+        TRUE (),
+        NOT Matched || Latest = "CANCELLED", "3. No Data",
+        NOT ISBLANK ( Latest ) && Pending = 0, "1. Settled",
+        "2. Pending"
+    )
+
+// COLUMN ปีที่สัญญาเดิมหมด
+'ปีที่สัญญาเดิมหมด' =
+IF (
+    ISBLANK ( 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE] ),
+    BLANK (),
+    VAR y = YEAR ( 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE] )
+    RETURN IF ( y >= 2021 && y <= 2029, FORMAT ( y, "0" ), "อื่น ๆ" )
+)
+
+// ==================== B. MEASURE (วางในตาราง 'RENEW CONTRACT TASK') ====================
+
+// MEASURE Avg KPI1 | format 0.00 | คะแนนเฉลี่ย K1 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+'Avg KPI1' =
+AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK',
+    NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY], "No Data" )
+        && NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY], "On Track" ) ), 'RENEW CONTRACT TASK'[KPI1] )
+
+// MEASURE Avg KPI2 | format 0.00 | คะแนนเฉลี่ย K2 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+'Avg KPI2' =
+AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI2_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI2] )
+
+// MEASURE Avg KPI3 | format 0.00 | คะแนนเฉลี่ย K3 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+'Avg KPI3' =
+AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI3 Category], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI3] )
+
+// MEASURE Avg KPI4 | format 0.00 | คะแนนเฉลี่ย K4 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+'Avg KPI4' =
+AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI4] )
+
+// MEASURE Avg KPI5 | format 0.00 | คะแนนเฉลี่ย K5 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+'Avg KPI5' =
+AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI5] )
+
+// MEASURE Avg KPI6 | format 0.00 | คะแนนเฉลี่ย K6 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
+'Avg KPI6' =
+AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI6] )
+
+// MEASURE Vendor Score | format 0.00 | คะแนนรวมเต็ม 3 (K1 25% K2 ถึง K6 ข้อละ 15% ตัวไหนไม่มีข้อมูลไม่เอาน้ำหนักมาหาร) สูตรจากไฟล์ของพี่ปอนด์
+'Vendor Score' =
+VAR T = {
+    ( [Avg KPI1], 0.25 ), ( [Avg KPI2], 0.15 ), ( [Avg KPI3], 0.15 ),
+    ( [Avg KPI4], 0.15 ), ( [Avg KPI5], 0.15 ), ( [Avg KPI6], 0.15 ) }
+RETURN
+    DIVIDE (
+        SUMX ( FILTER ( T, NOT ISBLANK ( [Value1] ) ), [Value1] * [Value2] ),
+        SUMX ( FILTER ( T, NOT ISBLANK ( [Value1] ) ), [Value2] )
+    )
+
+// MEASURE Vendor Score Show | format 0.00 | ตัวเลขคะแนนรวมแยกคอลัมน์ ให้อยู่ขวานอกแท่งในตารางอันดับ (ตัวเลขในแท่งทับปลายแท่ง)
+'Vendor Score Show' =
+[Vendor Score]
+
+// MEASURE Vendor Rank | format 0 | อันดับ Vendor ตามคะแนนรวม (เทียบ Vendor ที่ผ่านตัวกรองหน้าและปุ่มปี)
+'Vendor Rank' =
+RANKX ( ALLSELECTED ( 'RENEW CONTRACT TASK'[Sub_New] ), [Vendor Score], , DESC, Dense )
+
+// MEASURE Low Volume Note | ป้ายงานน้อย: Vendor ที่มีงานในมุมมองนี้ไม่ถึง 30 งาน ค่าเฉลี่ยแกว่งง่าย
+'Low Volume Note' =
+IF ( [Jobs] < 30, "งานน้อย", BLANK () )
+
+// MEASURE Jobs | format #,0 | จำนวนงาน = นับ SAR_TASK_NO
+Jobs =
+COUNT ( 'RENEW CONTRACT TASK'[SAR_TASK_NO] )
+
+// MEASURE K1 Color | สีของกลุ่มบนแกนเวลาและกราฟ K1 = สีแท่งในการ์ด K1 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+'K1 Color' =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY] )
+RETURN
+    SWITCH (
+        g,
+        "Completed", "#63BE7B",
+        "Stage 3", "#CBDC81",
+        "Stage 2", "#FDC07C",
+        "Stage 1", "#F8696B",
+        "Completed Early", "#63BE7B",
+        "Completed On Time", "#B1D580",
+        "Stage 3 - Overdue", "#FFEB84",
+        "Stage 2 - Overdue", "#FCAA78",
+        "Stage 1 - Overdue", "#F8696B",
+        "Stage 1 - On Track", "#D6D6D6",
+        "Stage 2 - On Track", "#D6D6D6",
+        "Stage 3 - On Track", "#D6D6D6",
+        "No Data", "#BFBFBF",
+        "#BFBFBF"
+    )
+
+// MEASURE K2 Color | สีของกลุ่มบนแกนเวลาและกราฟ K2 = สีแท่งในการ์ด K2 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+'K2 Color' =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI2_CATEGORY] )
+RETURN
+    SWITCH (
+        g,
+        "1. Decreased", "#63BE7B",
+        "2. No Change", "#B1D580",
+        "3. Within 3%", "#FFEB84",
+        "4. Within 5%", "#FCAA78",
+        "5. Above 5%", "#F8696B",
+        "6. No Data", "#BFBFBF",
+        "#BFBFBF"
+    )
+
+// MEASURE K3 Color | สีของกลุ่มบนแกนเวลาและกราฟ K3 = สีแท่งในการ์ด K3 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+'K3 Color' =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI3 Category] )
+RETURN
+    SWITCH (
+        g,
+        "1. No Relocation Required", "#63BE7B",
+        "2. Relocation Required", "#F8696B",
+        "#BFBFBF"
+    )
+
+// MEASURE K3 Share | format 0% | สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K3
+'K3 Share' =
+VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI3 Category] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI3 Category], "No Data" ) ) )
+RETURN
+    DIVIDE ( [Jobs], tot )
+
+// MEASURE K4 Color | สีของกลุ่มบนแกนเวลาและกราฟ K4 = สีแท่งในการ์ด K4 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+'K4 Color' =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY] )
+RETURN
+    SWITCH (
+        g,
+        "1. Within 0-1 Month", "#63BE7B",
+        "2. Overdue 2 Months", "#FFEB84",
+        "3. Overdue > 2 Months", "#F8696B",
+        "4. No Data", "#BFBFBF",
+        "#BFBFBF"
+    )
+
+// MEASURE K4 Share | format 0% | สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K4
+'K4 Share' =
+VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY], "No Data" ) ) )
+RETURN
+    DIVIDE ( [Jobs], tot )
+
+// MEASURE K5 Color | สีของกลุ่มบนแกนเวลาและกราฟ K5 = สีแท่งในการ์ด K5 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+'K5 Color' =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY] )
+RETURN
+    SWITCH (
+        g,
+        "1. Within 60 Days", "#63BE7B",
+        "2. 61-120 Days", "#CBDC81",
+        "3. Overdue > 120 Days", "#FDC07C",
+        "4. No/Expired Invoice", "#F8696B",
+        "5. No Data", "#BFBFBF",
+        "#BFBFBF"
+    )
+
+// MEASURE K5 Share | format 0% | สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K5
+'K5 Share' =
+VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY], "No Data" ) ) )
+RETURN
+    DIVIDE ( [Jobs], tot )
+
+// MEASURE K6 Color | สีของกลุ่มบนแกนเวลาและกราฟ K6 = สีแท่งในการ์ด K6 (statusShade ลำดับระดับ , ระดับ No Data เทา , On Track ของ K1 เทาอมฟ้า)
+'K6 Color' =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY] )
+RETURN
+    SWITCH (
+        g,
+        "1. Settled", "#63BE7B",
+        "2. Pending", "#F8696B",
+        "3. No Data", "#BFBFBF",
+        "#BFBFBF"
+    )
+
+// MEASURE K6 Share | format 0% | สัดส่วนงานของกลุ่มในแต่ละ Vendor (ฐาน = งานที่นับของ Vendor นั้น ไม่รวม No Data) ใช้กับกราฟแท่งซ้อน 100% ของ K6
+'K6 Share' =
+VAR tot = CALCULATE ( [Jobs], FILTER ( ALL ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY] ), NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY], "No Data" ) ) )
+RETURN
+    DIVIDE ( [Jobs], tot )
+

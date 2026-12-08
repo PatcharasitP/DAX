@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "53526ba2267ccd8e795f",
+  "position": {
+    "x": 24,
+    "y": 692,
+    "z": 3,
+    "height": 44,
+    "width": 1552,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "คะแนนรวม = K1 ให้น้ำหนัก 25% , K2 ถึง K6 ตัวละ 15% , ช่องว่าง = Vendor นั้นไม่มีงานของ KPI นี้ (ไม่เอาน้ำหนักมาหาร) , งานน้อย = ไม่ถึง 30 งาน",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#6E6864"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

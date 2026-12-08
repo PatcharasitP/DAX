@@ -1,0 +1,275 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "ab0ebb08f06b2566be3f",
+  "position": {
+    "x": 24,
+    "y": 2606,
+    "z": 33,
+    "height": 640,
+    "width": 1552,
+    "tabOrder": 33
+  },
+  "visual": {
+    "visualType": "masterTable030B3E1A02594CEFB7490A783E7238DE",
+    "query": {
+      "queryState": {
+        "rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "ROW_NO"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.ROW_NO",
+              "nativeQueryRef": "ROW_NO",
+              "displayName": "แถวที่"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "SAR_TASK_NO"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.SAR_TASK_NO",
+              "nativeQueryRef": "SAR_TASK_NO"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Sub_New"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Sub_New",
+              "nativeQueryRef": "Sub_New"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "LOCATION_ID"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.LOCATION_ID",
+              "nativeQueryRef": "LOCATION_ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "GROUP"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.GROUP",
+              "nativeQueryRef": "GROUP"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI1_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI1_CATEGORY",
+              "nativeQueryRef": "KPI1_CATEGORY"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI2_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI2_CATEGORY",
+              "nativeQueryRef": "KPI2_CATEGORY"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI3 Category"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI3 Category",
+              "nativeQueryRef": "KPI3 Category"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI4_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI4_CATEGORY",
+              "nativeQueryRef": "KPI4_CATEGORY"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI5_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI5_CATEGORY",
+              "nativeQueryRef": "KPI5_CATEGORY"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI6_CATEGORY"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI6_CATEGORY",
+              "nativeQueryRef": "KPI6_CATEGORY"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "RENEW CONTRACT TASK"
+                  }
+                },
+                "Property": "Sub_New"
+              }
+            },
+            "direction": "Ascending"
+          },
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "RENEW CONTRACT TASK"
+                  }
+                },
+                "Property": "SAR_TASK_NO"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'รายการงาน (คลิกแท่งกลุ่มบนการ์ด K หรือช่องบนแกนเวลาเพื่อกรอง เลือก Vendor ด้านบนเพื่อกรองทั้งหน้า ลากคอลัมน์อื่นของ RENEW มาเพิ่มได้)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#6E6864'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'รายการงานพร้อมกลุ่ม KPI1 ถึง KPI6 กรองตาม Vendor ที่เลือกและแท่งหรือช่องที่คลิก'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+		"version": "1.1.1.2",
+		"author": {"name":"Status Timeline","email":"noreply@example.com"},
+		"resources": [
+			{
+				"resourceId": "rId0",
+				"sourceType": 5,
+				"file": "resources/statusTimeline56549BFD24B44350849F98A16EC4F523.pbiviz.json"
+			}
+		],
+		"visual": {"name":"statusTimeline","displayName":"Status Timeline","guid":"statusTimeline56549BFD24B44350849F98A16EC4F523","visualClassName":"Visual","version":"1.1.1.2","description":"Status timeline: one cell per month and group with group totals underneath. Click a cell to filter the other visuals.","supportUrl":"https://example.com/status-timeline","gitHubUrl":""},
+		"metadata": {
+			"pbivizjson": {
+				"resourceId": "rId0"
+			}
+		}
+	}
