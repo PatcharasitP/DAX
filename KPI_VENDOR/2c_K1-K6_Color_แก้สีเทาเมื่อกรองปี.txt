@@ -1,0 +1,113 @@
+﻿สูตรแก้สีเทา K1 ถึง K6 Color (09/12/2026)
+วิธีใช้: คลิก measure ในแผง Data แล้วลบสูตรในแถบสูตรทั้งหมด วางก้อนของตัวนั้นทั้งก้อน กด Enter ทำครบ 6 ตัวแล้ว Ctrl+S
+
+==== K1 Color ====
+K1 Color =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI1_CATEGORY] )
+RETURN
+    IF (
+        ISBLANK ( g ),
+        BLANK (),
+        SWITCH (
+            g,
+            "Completed", "#63BE7B",
+            "Stage 3", "#CBDC81",
+            "Stage 2", "#FDC07C",
+            "Stage 1", "#F8696B",
+            "Completed Early", "#63BE7B",
+            "Completed On Time", "#B1D580",
+            "Stage 3 - Overdue", "#FFEB84",
+            "Stage 2 - Overdue", "#FCAA78",
+            "Stage 1 - Overdue", "#F8696B",
+            "Stage 1 - On Track", "#D6D6D6",
+            "Stage 2 - On Track", "#D6D6D6",
+            "Stage 3 - On Track", "#D6D6D6",
+            "No Data", "#BFBFBF",
+            "#BFBFBF"
+        )
+    )
+
+==== K2 Color ====
+K2 Color =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI2_CATEGORY] )
+RETURN
+    IF (
+        ISBLANK ( g ),
+        BLANK (),
+        SWITCH (
+            g,
+            "1. Decreased", "#63BE7B",
+            "2. No Change", "#B1D580",
+            "3. Within 3%", "#FFEB84",
+            "4. Within 5%", "#FCAA78",
+            "5. Above 5%", "#F8696B",
+            "6. No Data", "#BFBFBF",
+            "#BFBFBF"
+        )
+    )
+
+==== K3 Color ====
+K3 Color =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI3 Category] )
+RETURN
+    IF (
+        ISBLANK ( g ),
+        BLANK (),
+        SWITCH (
+            g,
+            "1. No Relocation Required", "#63BE7B",
+            "2. Relocation Required", "#F8696B",
+            "#BFBFBF"
+        )
+    )
+
+==== K4 Color ====
+K4 Color =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI4_CATEGORY] )
+RETURN
+    IF (
+        ISBLANK ( g ),
+        BLANK (),
+        SWITCH (
+            g,
+            "1. Within 0-1 Month", "#63BE7B",
+            "2. Overdue 2 Months", "#FFEB84",
+            "3. Overdue > 2 Months", "#F8696B",
+            "4. No Data", "#BFBFBF",
+            "#BFBFBF"
+        )
+    )
+
+==== K5 Color ====
+K5 Color =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI5_CATEGORY] )
+RETURN
+    IF (
+        ISBLANK ( g ),
+        BLANK (),
+        SWITCH (
+            g,
+            "1. Within 60 Days", "#63BE7B",
+            "2. 61-120 Days", "#CBDC81",
+            "3. Overdue > 120 Days", "#FDC07C",
+            "4. No/Expired Invoice", "#F8696B",
+            "5. No Data", "#BFBFBF",
+            "#BFBFBF"
+        )
+    )
+
+==== K6 Color ====
+K6 Color =
+VAR g = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI6_CATEGORY] )
+RETURN
+    IF (
+        ISBLANK ( g ),
+        BLANK (),
+        SWITCH (
+            g,
+            "1. Settled", "#63BE7B",
+            "2. Pending", "#F8696B",
+            "3. No Data", "#BFBFBF",
+            "#BFBFBF"
+        )
+    )

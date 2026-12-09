@@ -3,7 +3,7 @@
 
 ขั้น 1  นำเข้าวิชวลของเรา 3 ตัว (โฟลเดอร์ 1_วิชวล)
   แผง Visualizations กด ... (Get more visuals) > Import a visual from a file เลือกทีละไฟล์
-  kpiStatusCard 0.2.13.0 = การ์ด K1 ถึง K6
+  kpiStatusCard 0.2.14.0 = การ์ด K1 ถึง K6 (รุ่นแก้ช่อง Breakdown ไม่ขึ้นบน Power BI รุ่นเก่า)
   masterTable 0.9.9.0     = ตารางรายละเอียด
   statusTimeline 1.1.1.2  = Timeline สีตามกลุ่ม
 
