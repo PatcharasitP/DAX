@@ -1,4 +1,4 @@
-# Check Vendor ใน Pending VAT ไกด์ทำที่ทรู (09/10/2026)
+# Check Vendor ใน Pending VAT ไกด์ทำที่บริษัท (09/10/2026)
 
 เทียบผู้ขายของแถว SAP (`Vendor/Customer No.`, `Vendor/Customer Name`) กับผู้ขายในสัญญา SMT ของไซต์ที่จับคู่ได้ (`Vendor Code (SAP)`, `Vendor Name (SAP)`)
 ได้ 3 คอลัมน์ใหม่ในตาราง SAP_SM: **Check Vendor** (สรุปไว้ทำ slicer), **Check VendorCode**, **Check VendorName**
@@ -87,7 +87,7 @@ FROM dedup
 | Invalid column name 'Vendor Code (SAP)' | view ใน SQL ใช้ชื่อคอลัมน์ต่าง | เปิด view ดูชื่อจริงแล้วส่งให้ฟ้า |
 | The column 'ReplaceAllError' of the table wasn't found หรือ step เพี้ยน | จุด B พิมพ์ไม่ครบ | ดูให้ CheckVendor อ้าง ReplaceAllError และ Added Conditional Column อ้าง CheckVendor |
 
-ทดสอบแล้วบนเครื่องบ้าน: เทสใน Excel Power Query จริง ผ่าน 29 ใน 29 เคส ตัวพังที่จงใจทำให้ผิดแดงตามคาด ส่วนข้อมูลจริงยังไม่ได้ refresh เพราะ SQL ต่อได้เฉพาะเน็ตทรู
+ทดสอบแล้วบนเครื่องบ้าน: เทสใน Excel Power Query จริง ผ่าน 29 ใน 29 เคส ตัวพังที่จงใจทำให้ผิดแดงตามคาด ส่วนข้อมูลจริงยังไม่ได้ refresh เพราะ SQL ต่อได้เฉพาะเน็ตบริษัท
 
 ## โค้ด fnCheckVendor (วางทั้งก้อนในขั้น 1)
 ```m
