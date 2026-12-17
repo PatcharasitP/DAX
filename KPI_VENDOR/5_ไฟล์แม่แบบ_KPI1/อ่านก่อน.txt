@@ -1,8 +1,11 @@
 ไฟล์แม่แบบ KPI1 กติกา 3 2 1 (Power BI Project ไม่มีข้อมูล ทุกตารางว่าง)
 
-เปิด: ดาวน์โหลดทั้งโฟลเดอร์นี้ แล้วดับเบิลคลิก KPI1_TEMPLATE.pbip
-มีอะไร: ตาราง RENEW CONTRACT TASK คอลัมน์ครบชุด พร้อมสูตร KPI1 ทุกตัว (คอลัมน์ measure และ Sort by ตั้งไว้แล้ว)
-        หน้า kcstl = การ์ด KPI กับปุ่ม ≤ 6M / > 6M , หน้า kcfallback = การ์ดแบบ Fallback breakdown , หน้า kc1tip = tooltip
-ใช้ยังไง: ก็อปสูตรจาก Model view หรือจากไฟล์ 4_KPI1_กติกา321_สูตรและขั้นตอน.md ไปวางในไฟล์จริงก่อน
+เปิด: แตก zip แล้วดับเบิลคลิก KPI1_TEMPLATE.pbip
+หน้าแรก kcfallback = การ์ดแบบ Power BI รุ่นเก่า (ช่อง Breakdown by ไม่ขึ้นข้อมูล):
+  Fallback breakdown = KPI1_CARD_LEVEL , Segments per level, column = KPI1_MONTHS , Fallback total = Weighted average by level value
+  พร้อมปุ่ม ≤ 6M / > 6M และ card ของ Power BI ไว้เทียบตัวเลข
+หน้า kcstl = การ์ดแบบ Power BI รุ่นใหม่ (Breakdown by) , หน้า kc1tip = tooltip
+ใช้ยังไง: สร้างคอลัมน์และ measure ในไฟล์จริงก่อน (ไฟล์ 4_KPI1_กติกา321_สูตรและขั้นตอน.md สร้าง KPI1_CARD_LEVEL_SORT ก่อน KPI1_CARD_LEVEL)
           แล้วค่อยก็อปการ์ดกับปุ่มจากแม่แบบไปวาง (Ctrl+C แล้ว Ctrl+V ข้ามไฟล์) วิชวลผูกกับชื่อคอลัมน์ ชื่อต้องตรงกัน
+ต้องใช้การ์ด kpiStatusCard 0.2.41.0 ขึ้นไป (โฟลเดอร์ 1_วิชวล) รุ่นก่อนหน้ารับ Segments คู่กับ Fallback ไม่ได้
 ถ้า Power BI Desktop เปิดไฟล์ .pbip ไม่ได้ (รุ่นเก่า) ใช้คู่มือไฟล์ 4 แทน ได้ผลเหมือนกัน

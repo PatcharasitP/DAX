@@ -66,6 +66,24 @@
               "nativeQueryRef": "KPI1_CARD_LEVEL"
             }
           ]
+        },
+        "breakdownSegment": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI1_MONTHS"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI1_MONTHS",
+              "nativeQueryRef": "KPI1_MONTHS"
+            }
+          ]
         }
       }
     },
@@ -167,7 +185,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Fallback: Fallback breakdown + Weighted'"
+                  "Value": "'Fallback + Segments (older Power BI way)'"
                 }
               }
             }
