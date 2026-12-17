@@ -167,7 +167,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'TRUE fallback: Fallback breakdown + Weighted'"
+                  "Value": "'Fallback: Fallback breakdown + Weighted'"
                 }
               }
             }

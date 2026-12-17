@@ -443,6 +443,8 @@ table 'RENEW CONTRACT TASK'
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column SUB_BOOKED_DATE
 		dataType: string
 		lineageTag: 5f219eaa-e898-5bba-b423-1fa295e25813
@@ -2404,9 +2406,9 @@ table 'RENEW CONTRACT TASK'
 			        NOT ISBLANK ( n ), SWITCH ( TRUE (), n >= 12, "12M+", n >= 1, n & "M", "<1M" ),
 			        NOT ISBLANK ( a ), SWITCH ( TRUE (), a >= 12, "12M+ late", a >= 6, "6–11M late", a >= 1, a & "M late", "<1M late" ),
 			        BLANK () )
-		sortByColumn: KPI1_MONTHS_SORT
 		lineageTag: bbffb4d1-9c7c-5db4-bc0e-03b719ec369b
 		summarizeBy: none
+		sortByColumn: KPI1_MONTHS_SORT
 
 		annotation SummarizationSetBy = Automatic
 
@@ -2445,9 +2447,9 @@ table 'RENEW CONTRACT TASK'
 			        CONTAINSSTRING ( z, "≥ 6 Months" ), "≥ 6 Months",
 			        CONTAINSSTRING ( z, "< 6 Months" ), "< 6 Months",
 			        BLANK () )
-		sortByColumn: KPI1_ZONE_GROUP_SORT
 		lineageTag: a3fdbfa4-233b-5fb6-9745-fd1634c5c0e9
 		summarizeBy: none
+		sortByColumn: KPI1_ZONE_GROUP_SORT
 
 		annotation SummarizationSetBy = Automatic
 
@@ -2479,28 +2481,25 @@ table 'RENEW CONTRACT TASK'
 
 	/// level of the KPI1 card: KPI1_ZONE with the assign exception (any stage) as one row of the green zone, it scores 3 like On Target
 	column KPI1_CARD_LEVEL =
-			VAR EndDate = 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE]
-			VAR DoneDate = 'RENEW CONTRACT TASK'[COMPLETED_CONTRACT_DATE]
-			VAR GroupText = TRIM ( 'RENEW CONTRACT TASK'[GROUP] )
-			VAR Stage = LEFT ( GroupText, 1 )
-			VAR TargetDate = EDATE ( EndDate, -6 )
-			VAR IsComplete = GroupText = "4.Completed"
-			VAR Who = IF ( IsComplete, "Completed", "Stage " & Stage )
-			VAR Zone =
-			    SWITCH ( TRUE (),
-			        ISBLANK ( EndDate ), BLANK (),
-			        IsComplete && ISBLANK ( DoneDate ), BLANK (),
-			        IsComplete && DoneDate <= TargetDate, "≥ 6 Months",
-			        IsComplete && DoneDate <= EndDate, "< 6 Months",
-			        IsComplete, "After Old Contract End",
-			        NOT ( Stage IN { "1", "2", "3" } ), BLANK (),
-			        ( VAR __asof = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] ) RETURN IF ( ISBLANK ( __asof ), TODAY (), DATE ( YEAR ( __asof ), MONTH ( __asof ), DAY ( __asof ) ) ) ) > EndDate, "After Old Contract End",
-			        ( VAR __asof = MAX ( 'RENEW CONTRACT TASK'[UPDATED_DATE] ) RETURN IF ( ISBLANK ( __asof ), TODAY (), DATE ( YEAR ( __asof ), MONTH ( __asof ), DAY ( __asof ) ) ) ) > TargetDate, "< 6 Months",
-			        "≥ 6 Months" )
-			RETURN IF ( ISBLANK ( Zone ), "No Data", Who & " " & Zone )
-		sortByColumn: KPI1_CARD_LEVEL_SORT
+			SWITCH ( 'RENEW CONTRACT TASK'[KPI1_CARD_LEVEL_SORT],
+			    1, "Completed ≥ 6 Months",
+			    2, "Stage 3 ≥ 6 Months",
+			    3, "Stage 2 ≥ 6 Months",
+			    4, "Stage 1 ≥ 6 Months",
+			    11, "Completed < 6 Months",
+			    12, "Stage 3 < 6 Months",
+			    13, "Stage 2 < 6 Months",
+			    14, "Stage 1 < 6 Months",
+			    21, "Completed After Old Contract End",
+			    22, "Stage 3 After Old Contract End",
+			    23, "Stage 2 After Old Contract End",
+			    24, "Stage 1 After Old Contract End",
+			    "No Data" )
 		lineageTag: b03f924a-2bcb-5918-bd0a-8b6af2aaac57
 		summarizeBy: none
+		sortByColumn: KPI1_CARD_LEVEL_SORT
+
+		changedProperty = SortByColumn
 
 		annotation SummarizationSetBy = Automatic
 
@@ -2538,9 +2537,9 @@ table 'RENEW CONTRACT TASK'
 			VAR m = 'RENEW CONTRACT TASK'[KPI1_MONTHS]
 			VAR z = 'RENEW CONTRACT TASK'[KPI1_ZONE]
 			RETURN IF ( CONTAINSSTRING ( z, "< 6M After Assign" ), TRIM ( SUBSTITUTE ( z, "< 6M After Assign", "" ) ), m )
-		sortByColumn: KPI1_PIECE_SORT
 		lineageTag: 24d162ac-fdb9-5ac9-a80a-a1ca70fc49b1
 		summarizeBy: none
+		sortByColumn: KPI1_PIECE_SORT
 
 		annotation SummarizationSetBy = Automatic
 
@@ -2577,9 +2576,9 @@ table 'RENEW CONTRACT TASK'
 			VAR Counted = NOT ISBLANK ( 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE] ) && NOT ISBLANK ( AssignDate ) && NOT ISBLANK ( EvalDate )
 			VAR Inside = Counted && EvalDate < EDATE ( AssignDate, 6 )
 			RETURN IF ( NOT Counted, BLANK (), IF ( Inside, "≤ 6M (3 pts)", "> 6M" ) )
-		sortByColumn: KPI1_ASSIGN_GROUP_SORT
 		lineageTag: 979cb50e-c6be-5213-bc84-9a67691cceb7
 		summarizeBy: none
+		sortByColumn: KPI1_ASSIGN_GROUP_SORT
 
 		annotation SummarizationSetBy = Automatic
 
