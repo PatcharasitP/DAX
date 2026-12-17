@@ -17,13 +17,24 @@ table RolloutList
 
 		annotation SummarizationSetBy = User
 
+	column REGISTER_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 26008b14-9ea7-5ab0-a893-b2fb989df05c
+		summarizeBy: none
+		sourceColumn: REGISTER_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition RolloutList = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\Users\USER\Desktop\Claude Code\DENEB\OwnVisual\pbip_vendor_kpi_real\data\rollout.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents("C:\data\rollout.csv"), [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Promoted, {{"SITE_CODE_OLD", type text}, {"JOB_TYPE", type text}})
+				    Typed = Table.TransformColumnTypes(Promoted, {{"SITE_CODE_OLD", type text}, {"JOB_TYPE", type text}, {"REGISTER_DATE", type date}})
 				in
 				    Typed
 

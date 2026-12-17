@@ -17,11 +17,22 @@ table RolloutList
 
 		annotation SummarizationSetBy = User
 
+	column REGISTER_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f309c3d2-d5a1-52d7-bd30-33a2b9fa6768
+		summarizeBy: none
+		sourceColumn: REGISTER_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition RolloutList = m
 		mode: import
 		source =
 				let
-				    Source = #table(type table [#"SITE_CODE_OLD" = text, #"JOB_TYPE" = text], {})
+				    Source = #table(type table [#"SITE_CODE_OLD" = text, #"JOB_TYPE" = text, #"REGISTER_DATE" = datetime], {})
 				in
 				    Source
 
