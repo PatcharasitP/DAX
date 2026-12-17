@@ -1,0 +1,466 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "renew_contract_task.jobs": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Jobs"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "K1 สัญญาหมดถึงปี 2026": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "จำนวนงาน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "K6 จบเรื่องเงินมัดจำ": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "K2 ค่าเช่าขึ้นไม่เกิน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "K3 ไม่ต้องย้ายสถานี": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "K4 จ่ายค่าไฟตรงเวลา": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "K5 ส่งใบกำกับภาษี": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "K1 สัญญาหมดตั้งแต่ปี 2027": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.vendor_rank": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Vendor Rank"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "อันดับ": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.sub_new": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Sub_New"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Vendor": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.low_volume_note": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Low Volume Note"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "renew_contract_task.vendor_score": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Vendor Score"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "คะแนนรวม": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.vendor_score_show": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Vendor Score Show"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "คะแนน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.avg_kpi1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Avg KPI1"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "K1 ต่อสัญญาทันเวลา": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.avg_kpi2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Avg KPI2"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "K2 ค่าเช่าขึ้นไม่เกิน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.avg_kpi3": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Avg KPI3"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "K3 ไม่ต้องย้ายสถานี": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "คะแนนเฉลี่ย K3": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.avg_kpi4": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Avg KPI4"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "K4 จ่ายค่าไฟตรงเวลา": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "คะแนนเฉลี่ย K4": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.avg_kpi5": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Avg KPI5"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "K5 ส่งใบกำกับภาษี": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "คะแนนเฉลี่ย K5": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.avg_kpi6": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "Avg KPI6"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "K6 จบเรื่องเงินมัดจำ": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "คะแนนเฉลี่ย K6": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.row_no": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "ROW_NO"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "แถวที่": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.k3_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "K3 Share"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "สัดส่วนงาน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.k5_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "K5 Share"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "สัดส่วนงาน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.k4_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "K4 Share"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "สัดส่วนงาน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "renew_contract_task.k6_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "RENEW CONTRACT TASK",
+			          "ConceptualProperty": "K6 Share"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "สัดส่วนงาน": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

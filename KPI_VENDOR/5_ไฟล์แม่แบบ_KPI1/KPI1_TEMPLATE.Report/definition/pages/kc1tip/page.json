@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "kc1tip",
+  "displayName": "KPI1 tooltip (what is inside a bar)",
+  "displayOption": "ActualSize",
+  "height": 260,
+  "width": 300,
+  "type": "Tooltip",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a1c4e7f0b2d5a8c3e6f9",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "RENEW CONTRACT TASK"
+              }
+            },
+            "Property": "KPI1_CARD_LEVEL"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "b2d5a8c3e6f9a1c4e7f0",
+    "type": "Tooltip",
+    "parameters": [
+      {
+        "name": "c3e6f9a1c4e7f0b2d5a8",
+        "boundFilter": "a1c4e7f0b2d5a8c3e6f9",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "RENEW CONTRACT TASK"
+              }
+            },
+            "Property": "KPI1_CARD_LEVEL"
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode"
+}

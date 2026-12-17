@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Avg KPI1"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Avg KPI1",
+              "nativeQueryRef": "Avg KPI1"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'NATIVE Avg KPI1 (must equal the card)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "name": "kcsavgnative000005",
+  "position": {
+    "x": 20,
+    "y": 380,
+    "z": 980,
+    "width": 300,
+    "height": 120,
+    "tabOrder": 980
+  }
+}
