@@ -14,6 +14,7 @@
   ส่วน B = New measure ทุกตัว (Avg KPI, Vendor Score, Vendor Rank, Jobs, K1 Color ถึง K6 Color, K3 Share ถึง K6 Share ...)
   ชื่อต้องตรงเป๊ะทุกตัวอักษร วิชวลผูกด้วยชื่อ
   เสร็จแล้ว: KPI1_CATEGORY > Sort by column > KPI1_CATEGORY_SORT
+  KPI2 (แก้ 18/12/2026): วาง KPI2_PCT_PER_MONTH ก่อน KPI2 กับ KPI2_CATEGORY เทียบค่าเช่าต่อเดือน ไม่ใช่ยอดรวมทั้งสัญญา เหตุผลอยู่ในไฟล์ 4_KPI2_ค่าเช่าต่อเดือน.md
 
 ขั้น 3  ก็อปหน้ารายงาน (โฟลเดอร์ 3_หน้ารายงาน)
   ก่อนวาง ตั้งขนาดหน้าในไฟล์ V2: Format > Canvas settings > Custom  หน้า 1 = 1600 x 3270 , หน้า 2 = 1600 x 2630

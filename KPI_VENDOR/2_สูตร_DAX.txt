@@ -1,5 +1,5 @@
 // model_for_true.dax : DAX พร้อมวางสำหรับไฟล์จริง (สร้างจาก TMDL ของ VendorKpiReal ด้วย tools/export_true_dax.py)
-// KPI1 KPI1_CATEGORY KPI1_CATEGORY_SORT KPI2 KPI2_CATEGORY อยู่ต้นส่วน A (สูตรเดิมของพี่ ใช้ TODAY() ผลจะเปลี่ยนตามวัน) ส่วนที่เหลือทุกสูตรอ้าง [KPI1] ไม่มี _RAW
+// KPI1 KPI1_CATEGORY KPI1_CATEGORY_SORT KPI2_PCT_PER_MONTH KPI2 KPI2_CATEGORY อยู่ต้นส่วน A (สูตรเดิมของพี่ ใช้ TODAY() ผลจะเปลี่ยนตามวัน) ส่วนที่เหลือทุกสูตรอ้าง [KPI1] ไม่มี _RAW
 // ลำดับวาง: ส่วน A (New column) ก่อน แล้วส่วน B (New measure) ; แต่ละบล็อกวางทีละอัน ชื่อก่อนเครื่องหมาย = คือชื่อที่ตั้ง
 
 // ==================== A. CALCULATED COLUMN (ตาราง 'RENEW CONTRACT TASK') ====================
@@ -190,9 +190,35 @@ SWITCH(
     13
 )
 
-// COLUMN KPI2 : สูตรเดิมของพี่ปอนด์ (KPI1-6_ครบ.txt) ค่าว่างเป็น 0 / No Data / 13 ; ไฟล์ V2_FINAL ไม่มีคอลัมน์นี้
+// COLUMN KPI2_PCT_PER_MONTH (ใหม่ 18/12/2026 วางก่อน KPI2) : % ค่าเช่าต่อเดือน สัญญาใหม่เทียบสัญญาเก่า
+// ทำไม: AMOUNT_PERCENT_CHANGE เทียบยอดรวมทั้งสัญญา ต่ออายุ 2 ปีจากสัญญา 3 ปีค่าเช่าเท่าเดิมได้ -33% ,
+// งานที่ยังไม่มียอดใหม่ได้ -100% ทั้งสองแบบได้ Decreased 3 คะแนน ทดสอบกับข้อมูลจริง 18/12/2026
+KPI2_PCT_PER_MONTH =
+// นับเดือนเศษเป็นวัน เช่น 01/07/2022 ถึง 30/06/2025 = 36 เดือน , 03/03/2023 ถึง 30/06/2025 = 27.94 เดือน
+VAR OldStart = 'RENEW CONTRACT TASK'[OLD_CONTRACT_START_DATE]
+VAR OldEnd = 'RENEW CONTRACT TASK'[OLD_CONTRACT_END_DATE]
+VAR NewStart = 'RENEW CONTRACT TASK'[NEW_CONTRACT_START_DATE]
+VAR NewEnd = 'RENEW CONTRACT TASK'[NEW_CONTRACT_END_DATE]
+VAR OldTotal = 'RENEW CONTRACT TASK'[OLD_TOTAL_AMOUNT]
+VAR NewTotal = 'RENEW CONTRACT TASK'[TOTAL_AMOUNT]
+VAR OldAfter = OldEnd + 1
+VAR NewAfter = NewEnd + 1
+VAR OldMonths =
+    ( YEAR ( OldAfter ) * 12 + MONTH ( OldAfter ) + ( DAY ( OldAfter ) - 1 ) / DAY ( EOMONTH ( OldAfter, 0 ) ) )
+        - ( YEAR ( OldStart ) * 12 + MONTH ( OldStart ) + ( DAY ( OldStart ) - 1 ) / DAY ( EOMONTH ( OldStart, 0 ) ) )
+VAR NewMonths =
+    ( YEAR ( NewAfter ) * 12 + MONTH ( NewAfter ) + ( DAY ( NewAfter ) - 1 ) / DAY ( EOMONTH ( NewAfter, 0 ) ) )
+        - ( YEAR ( NewStart ) * 12 + MONTH ( NewStart ) + ( DAY ( NewStart ) - 1 ) / DAY ( EOMONTH ( NewStart, 0 ) ) )
+RETURN
+    IF (
+        NOT ISBLANK ( OldStart ) && NOT ISBLANK ( OldEnd ) && NOT ISBLANK ( NewStart ) && NOT ISBLANK ( NewEnd )
+            && OldTotal > 0 && NewTotal > 0 && OldMonths > 0 && NewMonths > 0,
+        ROUND ( DIVIDE ( NewTotal / NewMonths, OldTotal / OldMonths ) * 100 - 100, 2 )
+    )
+
+// COLUMN KPI2 : สูตรเดิมของพี่ปอนด์ เปลี่ยนแค่ตัวเลขที่ใช้เป็น KPI2_PCT_PER_MONTH (18/12/2026) ค่าว่างเป็น 0 / No Data
 KPI2 =
-  VAR PctChange = 'RENEW CONTRACT TASK'[AMOUNT_PERCENT_CHANGE]
+  VAR PctChange = 'RENEW CONTRACT TASK'[KPI2_PCT_PER_MONTH]
   RETURN
       SWITCH (
           TRUE (),
@@ -202,10 +228,10 @@ KPI2 =
           1
       )
 
-// COLUMN KPI2_CATEGORY : สูตรเดิมของพี่ปอนด์ (KPI1-6_ครบ.txt) ค่าว่างเป็น 0 / No Data / 13 ; ไฟล์ V2_FINAL ไม่มีคอลัมน์นี้
+// COLUMN KPI2_CATEGORY : สูตรเดิมของพี่ปอนด์ เปลี่ยนแค่ตัวเลขที่ใช้เป็น KPI2_PCT_PER_MONTH (18/12/2026)
 KPI2_CATEGORY =
 VAR PctChange =
-    'RENEW CONTRACT TASK'[AMOUNT_PERCENT_CHANGE]
+    'RENEW CONTRACT TASK'[KPI2_PCT_PER_MONTH]
 RETURN
     SWITCH (
         TRUE (),
