@@ -243,8 +243,10 @@ RETURN
         "5. Above 5%"
     )
 
-// COLUMN KPI3
+// COLUMN KPI3 (แก้ 18/12/2026: ใบย้ายไซต์ที่ลงทะเบียนก่อนสัญญาเดิมเริ่มเป็นของสัญญารอบก่อน ไม่นับ , ไม่นับ Cancel Relocate)
 KPI3 =
+// นับเฉพาะใบย้ายไซต์ที่ลงทะเบียนตั้งแต่สัญญาเดิมเริ่ม (ใบที่ลงทะเบียนก่อนนั้นเป็นของสัญญารอบก่อน) ใบไม่มีวันลงทะเบียนยังนับ , ไม่นับ Cancel Relocate
+VAR OldStart = 'RENEW CONTRACT TASK'[OLD_CONTRACT_START_DATE]
 VAR SiteList =
     SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'RENEW CONTRACT TASK'[LOCATION_ID], " [", "|" ), "]", "" ), ",", "|" )
 VAR RelocateRows =
@@ -256,15 +258,18 @@ VAR RelocateRows =
                 FILTER (
                     RolloutList,
                     RolloutList[SITE_CODE_OLD] = SiteCode
-                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License" } )
+                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License", "Cancel Relocate" } )
+                        && ( ISBLANK ( RolloutList[REGISTER_DATE] ) || ISBLANK ( OldStart ) || RolloutList[REGISTER_DATE] >= OldStart )
                 )
             )
     )
 RETURN
     IF ( RelocateRows > 0, 0, 3 )
 
-// COLUMN KPI3 Category
+// COLUMN KPI3 Category (แก้ 18/12/2026 เงื่อนไขเดียวกับ KPI3)
 'KPI3 Category' =
+// นับเฉพาะใบย้ายไซต์ที่ลงทะเบียนตั้งแต่สัญญาเดิมเริ่ม (ใบที่ลงทะเบียนก่อนนั้นเป็นของสัญญารอบก่อน) ใบไม่มีวันลงทะเบียนยังนับ , ไม่นับ Cancel Relocate
+VAR OldStart = 'RENEW CONTRACT TASK'[OLD_CONTRACT_START_DATE]
 VAR SiteList =
     SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( 'RENEW CONTRACT TASK'[LOCATION_ID], " [", "|" ), "]", "" ), ",", "|" )
 VAR RelocateRows =
@@ -276,7 +281,8 @@ VAR RelocateRows =
                 FILTER (
                     RolloutList,
                     RolloutList[SITE_CODE_OLD] = SiteCode
-                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License" } )
+                        && NOT ( RolloutList[JOB_TYPE] IN { "Contract Continue", "No License", "Cancel Relocate" } )
+                        && ( ISBLANK ( RolloutList[REGISTER_DATE] ) || ISBLANK ( OldStart ) || RolloutList[REGISTER_DATE] >= OldStart )
                 )
             )
     )
