@@ -20,6 +20,16 @@ table 'RENEW CONTRACT TASK'
 		displayFolder: KpiVendor
 		lineageTag: c7fe9b00-b64e-5f42-93f8-a0193f18fed6
 
+	/// Average KPI2_FINAL score, rows of level No Data left out
+	measure 'Avg KPI2_FINAL' =
+			AVERAGEX (
+			    FILTER ( 'RENEW CONTRACT TASK', 'RENEW CONTRACT TASK'[KPI2_FINAL_LEVEL] <> "No Data" ),
+			    'RENEW CONTRACT TASK'[KPI2_FINAL]
+			)
+		formatString: 0.00
+		displayFolder: KpiVendor
+		lineageTag: cdfcafb9-30ff-450a-bde2-c499c9c413d6
+
 	/// คะแนนเฉลี่ย K3 ไม่เอาแถว No Data (สูตรจากไฟล์ของพี่ปอนด์)
 	measure 'Avg KPI3' = AVERAGEX ( FILTER ( 'RENEW CONTRACT TASK', NOT CONTAINSSTRING ( 'RENEW CONTRACT TASK'[KPI3 Category], "No Data" ) ), 'RENEW CONTRACT TASK'[KPI3] )
 		formatString: 0.00
@@ -1531,6 +1541,14 @@ table 'RENEW CONTRACT TASK'
 
 		annotation SummarizationSetBy = User
 
+	column LEASE_AMOUNT_PERCENT_CHANGE
+		dataType: double
+		lineageTag: 5eef73ee-7418-4618-9b4e-1670bc011c75
+		summarizeBy: none
+		sourceColumn: LEASE_AMOUNT_PERCENT_CHANGE
+
+		annotation SummarizationSetBy = User
+
 	column AGING_DAY
 		dataType: int64
 		formatString: 0
@@ -2702,6 +2720,68 @@ table 'RENEW CONTRACT TASK'
 
 		annotation SummarizationSetBy = Automatic
 
+	/// KPI2 level number 1 to 9 (99 = No Data): LEASE_AMOUNT_PERCENT_CHANGE rounded to 2 decimals, blank or -100 = No Data
+	column KPI2_FINAL_LEVEL_SORT =
+			VAR RawPct = 'RENEW CONTRACT TASK'[LEASE_AMOUNT_PERCENT_CHANGE]
+			VAR PctChange = IF ( ISBLANK ( RawPct ), BLANK (), ROUND ( RawPct, 2 ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( PctChange ) || PctChange = -100, 99,
+			        PctChange < -20, 1,
+			        PctChange < -10, 2,
+			        PctChange < -5, 3,
+			        PctChange < 0, 4,
+			        PctChange = 0, 5,
+			        PctChange <= 3, 6,
+			        PctChange <= 5, 7,
+			        PctChange <= 10, 8,
+			        9
+			    )
+		lineageTag: 2e94e480-e256-4ec3-b7b3-94a67549bed1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// KPI2 level name for the card: row label, then ' | ', then the heading text of its box (the card cuts the heading off the row label)
+	column KPI2_FINAL_LEVEL =
+			SWITCH (
+			    'RENEW CONTRACT TASK'[KPI2_FINAL_LEVEL_SORT],
+			    1, "▼ >20% | ▼ Down 5%+",
+			    2, "▼ ≤20% | ▼ Down 5%+",
+			    3, "▼ ≤10% | ▼ Down 5%+",
+			    4, "▼ ≤5% | ≈ Little change",
+			    5, "No Change | ≈ Little change",
+			    6, "▲ ≤3% | ≈ Little change",
+			    7, "▲ ≤5% | ▲ Up 3%+",
+			    8, "▲ ≤10% | ▲ Up 3%+",
+			    9, "▲ >10% | ▲ Up 3%+",
+			    "No Data"
+			)
+		lineageTag: b3c78dae-04ba-4e99-9c9a-d59f88a99f22
+		summarizeBy: none
+		sortByColumn: KPI2_FINAL_LEVEL_SORT
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	/// KPI2 score from the level number: 1 to 3 = 3, 4 to 6 = 2, 7 to 9 = 1, 99 = 0
+	column KPI2_FINAL =
+			VAR LevelNo = 'RENEW CONTRACT TASK'[KPI2_FINAL_LEVEL_SORT]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        LevelNo = 99, 0,
+			        LevelNo <= 3, 3,
+			        LevelNo <= 6, 2,
+			        1
+			    )
+		lineageTag: 6e1bb1dd-518d-447b-a014-909d609fb4b5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	hierarchy 'Completed Hierarchy'
 		lineageTag: 9326bad0-535e-4e00-81cd-68db63a86fb7
 
@@ -2721,7 +2801,7 @@ table 'RENEW CONTRACT TASK'
 		mode: import
 		source =
 				let
-				    Source = #table(type table [#"TASK_ID" = text, #"TYPE" = Int64.Type, #"PROCESS_TYPE" = text, #"TASK_STATUS" = text, #"PC_STATUS" = text, #"CONTRACT_ID" = text, #"CONTRACT_CODE" = text, #"CONTRACT_START_DATE_CHAR" = datetime, #"CONTRACT_END_DATE_CHAR" = datetime, #"XCONTRACT_TYPE" = text, #"XCONTRACT_STATUS" = text, #"LOCATION_ID" = text, #"SUBCONTRACTOR" = text, #"SUBCONTRACTOR_ASSIGN_DATE" = datetime, #"SUB_BOOKED_DATE" = text, #"CREATED_DOC_DATE" = text, #"SUBMIT_LETTER_DATE" = text, #"SUBMIT_LL_RESPONSE_DATE" = text, #"SUBMIT_NEGOTIATE_DATE" = text, #"SUBMIT_PC_DATE" = text, #"APPROVED_LOCATION_DATE" = text, #"SUBMIT_DRAFT_CONTRACT_DATE" = text, #"ISSUE_CONTRACT_DATE" = text, #"ISSUE_CHQ_DATE" = text, #"SUBMIT_SIGNED_CONTRACT_DATE" = datetime, #"SUBMIT_CHQ_RECEIPT_DATE" = text, #"APPROVED_SIGNED_CONTRACT_DATE" = text, #"COMPLETED_CONTRACT_DATE" = datetime, #"CANCELLED_TASK_DATE" = text, #"START_CANCEL_CONTRACT_PROCESS" = text, #"CANCELLED_CONTRACT_DATE" = text, #"OLD_CONTRACT_ID" = text, #"OLD_CONTRACT_CODE" = text, #"OLD_PARENT_CONTRACT_ID" = text, #"SUB_PROCESS_TYPE" = text, #"SAR_TASK_NO" = text, #"EFFECTIVE_DATE" = datetime, #"REMARK" = text, #"PRE_CONTRACT_NO" = text, #"NEGOTIATION_STATUS_DESC" = text, #"REASON" = text, #"HOST_NAME" = text, #"CAT_TRANSFER_DESC" = text, #"SUBCONTRACTOR_NAME" = text, #"MENTOR" = text, #"EMS_NO" = text, #"MODIFY_USER" = text, #"MODIFY_DATE" = text, #"OLD_LOCATION_DETAIL" = text, #"LOC_TYPE" = text, #"SITE_TYPE" = text, #"GEO_REGION" = text, #"IS_VALID" = text, #"ASSIGN_STATUS" = text, #"PROCESS_STATUS" = text, #"OLD_COMPANY_NAME" = text, #"OLD_CONTRACT_START_DATE" = datetime, #"OLD_CONTRACT_END_DATE" = datetime, #"OLD_CONTRACT_TYPE_NAME" = text, #"OLD_CONTRACT_STATUS" = text, #"OLD_LOCATION_LIST" = text, #"NEW_COMPANY_NAME" = text, #"NEW_CONTRACT_START_DATE" = datetime, #"NEW_CONTRACT_END_DATE" = datetime, #"NEW_CONTRACT_TYPE" = text, #"NEW_CONTRACT_STATUS" = text, #"NEW_LOCATION_LIST" = text, #"GROUP" = text, #"SUB_STAGE" = text, #"RESPONSIBLE" = text, #"STEP_V3_Y26" = text, #"SITE_TYPE_EDIT" = text, #"SUB_GROUP" = text, #"CONTRACT_NAME" = text, #"CONTRACT_SITE_TYPE" = text, #"LANDLOAD_NAME" = text, #"LANDLOAD_TYPE" = text, #"OLD_CONTRACT_NAME" = text, #"OLD_CONTRACT_SITE_TYPE" = text, #"OLD_LANDLOAD_NAME" = text, #"OLD_LANDLOAD_TYPE" = text, #"UPDATED_DATE" = datetime, #"MONTH_OLD_CONTRACT_END" = text, #"MONTHNO_OLD_CONTRACT_END" = Int64.Type, #"Key_New_middle" = text, #"Key_Old_middle" = text, #"Sort_Step_V3" = text, #"NG_TRUE" = text, #"Sub_New" = text, #"BFKT" = text, #"Site Corporate" = text, #"OLD_CONTRACT_CODE_LIST" = text, #"Priority" = text, #"LOCATION_ID_LOOKUP" = text, #"FLASH_Matched_Code" = text, #"FLASH_Match_Via" = text, #"FLASH_CUR_LOC_CODE" = text, #"FLASH_SWAP_FROM_LOC_CODE" = text, #"FLASH_SWAP_TO_LOC_CODE" = text, #"FLASH_REGIONAL_HEAD_CODE" = text, #"FLASH_TYPE" = text, #"FLASH_SUB_PROJECT" = text, #"FLASH_PRIORITY" = text, #"SMT_Matched_Code" = text, #"SMT_Match_Via" = text, #"SMT_EApproval Doc ID" = text, #"NEWLOCATION_Matched_Code" = text, #"NEWLOCATION_Match_Via" = text, #"NEWLOCATION_SITE_NODE_TOPOLOGY" = text, #"NEWLOCATION_SITE_CORPORATE" = text, #"Risk_Analysis" = text, #"Reject" = text, #"SLA Days" = Int64.Type, #"REJECT_REASON" = text, #"REJECT_FLAG" = text, #"NEWLOCATION_BEST_GRADE" = text, #"NODE FLAG" = text, #"NEWLOCATION_REGIONAL_HEAD_CODE" = text, #"GROUP SHORT" = text, #"ROW_KEY" = text, #"Progress" = text, #"SMT_STATUS" = text, #"LATEST_UPDATE" = datetime, #"LATEST_UPDATE_2ND" = datetime, #"Latest_to_Previous_Days" = Int64.Type, #"Aging_Days" = Int64.Type, #"SUB_NEW_Filter" = text, #"PAYMENT_INFO" = text, #"TOTAL_AMOUNT" = number, #"OLD_PAYMENT_INFO" = text, #"OLD_TOTAL_AMOUNT" = number, #"Real Tentative" = datetime, #"Contract_Status" = text, #"Tentative Status" = text, #"Risk_Site_Issue" = text, #"YearWeek" = Int64.Type, #"YearWeek_Tentative" = Int64.Type, #"Section" = text, #"LEASE_INFO" = text, #"LEASE_AMOUNT" = number, #"OLD_LEASE_INFO" = text, #"OLD_LEASE_AMOUNT" = number, #"Aging Group" = text, #"Task Status" = text, #"AMOUNT_PERCENT_CHANGE" = number, #"AGING_DAY" = Int64.Type, #"AGING_GROUP" = text, #"REJECT_REASON_FLAG" = text, #"AMOUNT_PERCENT_CHANGE_CHAR" = text, #"Contract_Status_NEW" = text, #"Days_Expired" = Int64.Type, #"Days_Expired_Group" = text, #"Days_Expired_Sort" = Int64.Type, #"Target Complete" = datetime, #"REJECT_DATE" = datetime, #"REJECT_BY" = text, #"REJECT_DATE_ONLY" = datetime, #"OLD_PROVINCE" = text, #"OLD_AMPHUR" = text, #"OLD_TAMBOL" = text, #"NEW_PROVINCE" = text, #"NEW_AMPHUR" = text, #"NEW_TAMBOL" = text, #"ROW_KEY.1" = text, #"Tentative plan vendor" = text, #"Revise plan" = text, #"category issue" = text, #"Category issue use This" = text, #"Remark issue" = text, #"Risk" = text, #"Next Action Shot" = text, #"Need Support" = text, #"Tentative  Complete" = text, #"Tentative Date" = datetime, #"Revise Date" = datetime, #"SMT_STATUS.1" = text, #"Target" = text, #"LE vendor ( Month)" = text, #"Relocate (Risk by vendor )" = text, #"Cluster KPI" = text, #"Task NG" = text, #"Map รายชื่อผู้รับผิดชอบงาน" = text, #"Tentative NextAction" = text, #"Target 2027" = text, #"verify" = text, #"A lookup" = text, #"A lookup 2" = text, #"Month" = text, #"Final Deadline Date" = Int64.Type, #"KPI Target" = text, #"Pending lead time" = number, #"G_Next Action after Presented" = text, #"Reason Group Details" = text, #"Contract Expire Period" = text, #"Remark Relocate" = Int64.Type, #"KPI1_RAW" = number, #"KPI1_CATEGORY_RAW" = text, #"KPI1_CATEGORY_SORT" = Int64.Type, #"KPI2_CSV" = Int64.Type, #"KPI2_CATEGORY_CSV" = text, #"KPI3_CSV" = Int64.Type, #"KPI3 Category_CSV" = text, #"KEY NEW" = text, #"KPI4_LastPaidMonth" = datetime, #"KPI5_VAT_GROUP" = number, #"KPI5_VAT_WORST_PAY_DATE" = datetime, #"KPI5_Match_Via" = text, #"KPI6_Matched_Code" = text, #"KPI6_DEPOSIT_STATUS_LATEST" = text, #"KPI6_DEPOSIT_PAYMENTS_PENDING" = number, #"ROW_NO" = Int64.Type, #"Plan actual Nov " = text], {})
+				    Source = #table(type table [#"TASK_ID" = text, #"TYPE" = Int64.Type, #"PROCESS_TYPE" = text, #"TASK_STATUS" = text, #"PC_STATUS" = text, #"CONTRACT_ID" = text, #"CONTRACT_CODE" = text, #"CONTRACT_START_DATE_CHAR" = datetime, #"CONTRACT_END_DATE_CHAR" = datetime, #"XCONTRACT_TYPE" = text, #"XCONTRACT_STATUS" = text, #"LOCATION_ID" = text, #"SUBCONTRACTOR" = text, #"SUBCONTRACTOR_ASSIGN_DATE" = datetime, #"SUB_BOOKED_DATE" = text, #"CREATED_DOC_DATE" = text, #"SUBMIT_LETTER_DATE" = text, #"SUBMIT_LL_RESPONSE_DATE" = text, #"SUBMIT_NEGOTIATE_DATE" = text, #"SUBMIT_PC_DATE" = text, #"APPROVED_LOCATION_DATE" = text, #"SUBMIT_DRAFT_CONTRACT_DATE" = text, #"ISSUE_CONTRACT_DATE" = text, #"ISSUE_CHQ_DATE" = text, #"SUBMIT_SIGNED_CONTRACT_DATE" = datetime, #"SUBMIT_CHQ_RECEIPT_DATE" = text, #"APPROVED_SIGNED_CONTRACT_DATE" = text, #"COMPLETED_CONTRACT_DATE" = datetime, #"CANCELLED_TASK_DATE" = text, #"START_CANCEL_CONTRACT_PROCESS" = text, #"CANCELLED_CONTRACT_DATE" = text, #"OLD_CONTRACT_ID" = text, #"OLD_CONTRACT_CODE" = text, #"OLD_PARENT_CONTRACT_ID" = text, #"SUB_PROCESS_TYPE" = text, #"SAR_TASK_NO" = text, #"EFFECTIVE_DATE" = datetime, #"REMARK" = text, #"PRE_CONTRACT_NO" = text, #"NEGOTIATION_STATUS_DESC" = text, #"REASON" = text, #"HOST_NAME" = text, #"CAT_TRANSFER_DESC" = text, #"SUBCONTRACTOR_NAME" = text, #"MENTOR" = text, #"EMS_NO" = text, #"MODIFY_USER" = text, #"MODIFY_DATE" = text, #"OLD_LOCATION_DETAIL" = text, #"LOC_TYPE" = text, #"SITE_TYPE" = text, #"GEO_REGION" = text, #"IS_VALID" = text, #"ASSIGN_STATUS" = text, #"PROCESS_STATUS" = text, #"OLD_COMPANY_NAME" = text, #"OLD_CONTRACT_START_DATE" = datetime, #"OLD_CONTRACT_END_DATE" = datetime, #"OLD_CONTRACT_TYPE_NAME" = text, #"OLD_CONTRACT_STATUS" = text, #"OLD_LOCATION_LIST" = text, #"NEW_COMPANY_NAME" = text, #"NEW_CONTRACT_START_DATE" = datetime, #"NEW_CONTRACT_END_DATE" = datetime, #"NEW_CONTRACT_TYPE" = text, #"NEW_CONTRACT_STATUS" = text, #"NEW_LOCATION_LIST" = text, #"GROUP" = text, #"SUB_STAGE" = text, #"RESPONSIBLE" = text, #"STEP_V3_Y26" = text, #"SITE_TYPE_EDIT" = text, #"SUB_GROUP" = text, #"CONTRACT_NAME" = text, #"CONTRACT_SITE_TYPE" = text, #"LANDLOAD_NAME" = text, #"LANDLOAD_TYPE" = text, #"OLD_CONTRACT_NAME" = text, #"OLD_CONTRACT_SITE_TYPE" = text, #"OLD_LANDLOAD_NAME" = text, #"OLD_LANDLOAD_TYPE" = text, #"UPDATED_DATE" = datetime, #"MONTH_OLD_CONTRACT_END" = text, #"MONTHNO_OLD_CONTRACT_END" = Int64.Type, #"Key_New_middle" = text, #"Key_Old_middle" = text, #"Sort_Step_V3" = text, #"NG_TRUE" = text, #"Sub_New" = text, #"BFKT" = text, #"Site Corporate" = text, #"OLD_CONTRACT_CODE_LIST" = text, #"Priority" = text, #"LOCATION_ID_LOOKUP" = text, #"FLASH_Matched_Code" = text, #"FLASH_Match_Via" = text, #"FLASH_CUR_LOC_CODE" = text, #"FLASH_SWAP_FROM_LOC_CODE" = text, #"FLASH_SWAP_TO_LOC_CODE" = text, #"FLASH_REGIONAL_HEAD_CODE" = text, #"FLASH_TYPE" = text, #"FLASH_SUB_PROJECT" = text, #"FLASH_PRIORITY" = text, #"SMT_Matched_Code" = text, #"SMT_Match_Via" = text, #"SMT_EApproval Doc ID" = text, #"NEWLOCATION_Matched_Code" = text, #"NEWLOCATION_Match_Via" = text, #"NEWLOCATION_SITE_NODE_TOPOLOGY" = text, #"NEWLOCATION_SITE_CORPORATE" = text, #"Risk_Analysis" = text, #"Reject" = text, #"SLA Days" = Int64.Type, #"REJECT_REASON" = text, #"REJECT_FLAG" = text, #"NEWLOCATION_BEST_GRADE" = text, #"NODE FLAG" = text, #"NEWLOCATION_REGIONAL_HEAD_CODE" = text, #"GROUP SHORT" = text, #"ROW_KEY" = text, #"Progress" = text, #"SMT_STATUS" = text, #"LATEST_UPDATE" = datetime, #"LATEST_UPDATE_2ND" = datetime, #"Latest_to_Previous_Days" = Int64.Type, #"Aging_Days" = Int64.Type, #"SUB_NEW_Filter" = text, #"PAYMENT_INFO" = text, #"TOTAL_AMOUNT" = number, #"OLD_PAYMENT_INFO" = text, #"OLD_TOTAL_AMOUNT" = number, #"Real Tentative" = datetime, #"Contract_Status" = text, #"Tentative Status" = text, #"Risk_Site_Issue" = text, #"YearWeek" = Int64.Type, #"YearWeek_Tentative" = Int64.Type, #"Section" = text, #"LEASE_INFO" = text, #"LEASE_AMOUNT" = number, #"OLD_LEASE_INFO" = text, #"OLD_LEASE_AMOUNT" = number, #"Aging Group" = text, #"Task Status" = text, #"AMOUNT_PERCENT_CHANGE" = number, #"LEASE_AMOUNT_PERCENT_CHANGE" = number, #"AGING_DAY" = Int64.Type, #"AGING_GROUP" = text, #"REJECT_REASON_FLAG" = text, #"AMOUNT_PERCENT_CHANGE_CHAR" = text, #"Contract_Status_NEW" = text, #"Days_Expired" = Int64.Type, #"Days_Expired_Group" = text, #"Days_Expired_Sort" = Int64.Type, #"Target Complete" = datetime, #"REJECT_DATE" = datetime, #"REJECT_BY" = text, #"REJECT_DATE_ONLY" = datetime, #"OLD_PROVINCE" = text, #"OLD_AMPHUR" = text, #"OLD_TAMBOL" = text, #"NEW_PROVINCE" = text, #"NEW_AMPHUR" = text, #"NEW_TAMBOL" = text, #"ROW_KEY.1" = text, #"Tentative plan vendor" = text, #"Revise plan" = text, #"category issue" = text, #"Category issue use This" = text, #"Remark issue" = text, #"Risk" = text, #"Next Action Shot" = text, #"Need Support" = text, #"Tentative  Complete" = text, #"Tentative Date" = datetime, #"Revise Date" = datetime, #"SMT_STATUS.1" = text, #"Target" = text, #"LE vendor ( Month)" = text, #"Relocate (Risk by vendor )" = text, #"Cluster KPI" = text, #"Task NG" = text, #"Map รายชื่อผู้รับผิดชอบงาน" = text, #"Tentative NextAction" = text, #"Target 2027" = text, #"verify" = text, #"A lookup" = text, #"A lookup 2" = text, #"Month" = text, #"Final Deadline Date" = Int64.Type, #"KPI Target" = text, #"Pending lead time" = number, #"G_Next Action after Presented" = text, #"Reason Group Details" = text, #"Contract Expire Period" = text, #"Remark Relocate" = Int64.Type, #"KPI1_RAW" = number, #"KPI1_CATEGORY_RAW" = text, #"KPI1_CATEGORY_SORT" = Int64.Type, #"KPI2_CSV" = Int64.Type, #"KPI2_CATEGORY_CSV" = text, #"KPI3_CSV" = Int64.Type, #"KPI3 Category_CSV" = text, #"KEY NEW" = text, #"KPI4_LastPaidMonth" = datetime, #"KPI5_VAT_GROUP" = number, #"KPI5_VAT_WORST_PAY_DATE" = datetime, #"KPI5_Match_Via" = text, #"KPI6_Matched_Code" = text, #"KPI6_DEPOSIT_STATUS_LATEST" = text, #"KPI6_DEPOSIT_PAYMENTS_PENDING" = number, #"ROW_NO" = Int64.Type, #"Plan actual Nov " = text], {})
 				in
 				    Source
 

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "kc2nine00000card1",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 40,
+    "width": 760,
+    "height": 320,
+    "tabOrder": 40
+  },
+  "visual": {
+    "visualType": "kpiStatusCardDBE8F112D26C49BDAB8A0248F1E54E81",
+    "query": {
+      "queryState": {
+        "value": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Avg KPI2_FINAL"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Avg KPI2_FINAL",
+              "nativeQueryRef": "Avg KPI2_FINAL"
+            }
+          ]
+        },
+        "breakdownValue": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Jobs"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Jobs",
+              "nativeQueryRef": "Jobs"
+            }
+          ]
+        },
+        "breakdownTable": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI2_FINAL_LEVEL"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI2_FINAL_LEVEL",
+              "nativeQueryRef": "KPI2_FINAL_LEVEL"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "breakdown": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'amount'"
+                }
+              }
+            },
+            "shape": {
+              "expr": {
+                "Literal": {
+                  "Value": "'zones'"
+                }
+              }
+            },
+            "barColor": {
+              "expr": {
+                "Literal": {
+                  "Value": "'status'"
+                }
+              }
+            },
+            "zones": {
+              "expr": {
+                "Literal": {
+                  "Value": "'▼ Down 5%+,≈ Little change,▲ Up 3%+'"
+                }
+              }
+            },
+            "order": {
+              "expr": {
+                "Literal": {
+                  "Value": "'list'"
+                }
+              }
+            },
+            "zoneShade": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "zoneShadeDir": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dark,dark,dark'"
+                }
+              }
+            },
+            "preset": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
+                }
+              }
+            },
+            "names": {
+              "expr": {
+                "Literal": {
+                  "Value": "'▼ >20% | ▼ Down 5%+,▼ ≤20% | ▼ Down 5%+,▼ ≤10% | ▼ Down 5%+,▼ ≤5% | ≈ Little change,No Change | ≈ Little change,▲ ≤3% | ≈ Little change,▲ ≤5% | ▲ Up 3%+,▲ ≤10% | ▲ Up 3%+,▲ >10% | ▲ Up 3%+'"
+                }
+              }
+            },
+            "derivedTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "'weighted'"
+                }
+              }
+            },
+            "derivedNote": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "display": [
+        {
+          "properties": {
+            "sentence": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "title": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'KPI2 Rental Change (Lease)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "kc2nodata",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "RENEW CONTRACT TASK"
+              }
+            },
+            "Property": "KPI2_FINAL_LEVEL"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "RENEW CONTRACT TASK",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "t"
+                              }
+                            },
+                            "Property": "KPI2_FINAL_LEVEL"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'No Data'"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
