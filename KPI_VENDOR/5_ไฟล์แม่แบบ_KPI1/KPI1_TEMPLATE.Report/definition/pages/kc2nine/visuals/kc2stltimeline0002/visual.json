@@ -1,0 +1,246 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "kc2stltimeline0002",
+  "position": {
+    "x": 20,
+    "y": 360,
+    "z": 80,
+    "width": 1240,
+    "height": 560,
+    "tabOrder": 80
+  },
+  "visual": {
+    "visualType": "statusTimeline56549BFD24B44350849F98A16EC4F523",
+    "query": {
+      "queryState": {
+        "date": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "COMPLETED_MONTH"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.COMPLETED_MONTH",
+              "nativeQueryRef": "COMPLETED_MONTH"
+            }
+          ]
+        },
+        "group": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "KPI2_ZONE_GROUP"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.KPI2_ZONE_GROUP",
+              "nativeQueryRef": "KPI2_ZONE_GROUP"
+            }
+          ]
+        },
+        "value": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "Jobs"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.Jobs",
+              "nativeQueryRef": "Jobs"
+            }
+          ]
+        },
+        "color": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RENEW CONTRACT TASK"
+                    }
+                  },
+                  "Property": "K2 Zone Color"
+                }
+              },
+              "queryRef": "RENEW CONTRACT TASK.K2 Zone Color",
+              "nativeQueryRef": "K2 Zone Color"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "brackets": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "autoSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "axis": [
+        {
+          "properties": {
+            "labelSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "yearSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            },
+            "monthLanguage": {
+              "expr": {
+                "Literal": {
+                  "Value": "'th'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Status Timeline, Jobs by the month the contract is completed'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "kc2nozonebl01",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "RENEW CONTRACT TASK"
+              }
+            },
+            "Property": "KPI2_ZONE_GROUP"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "r",
+              "Entity": "RENEW CONTRACT TASK",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "r"
+                            }
+                          },
+                          "Property": "KPI2_ZONE_GROUP"
+                        }
+                      },
+                      "Right": {
+                        "Literal": {
+                          "Value": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

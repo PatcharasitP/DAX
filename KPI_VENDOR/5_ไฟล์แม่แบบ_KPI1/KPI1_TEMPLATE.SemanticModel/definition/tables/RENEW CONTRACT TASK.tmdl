@@ -134,6 +134,15 @@ table 'RENEW CONTRACT TASK'
 			    "#BFBFBF" )
 		lineageTag: 244ab090-5cd6-5ce8-a043-4ff75e27116c
 
+	/// Status Timeline color of KPI2: green = Down 5%+, yellow = Little change, red = Up 3%+, grey = anything else
+	measure 'K2 Zone Color' =
+			SWITCH ( SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI2_ZONE_GROUP] ),
+			    "▼ Down 5%+", "#63BE7B",
+			    "≈ Little change", "#FFEB84",
+			    "▲ Up 3%+", "#F8696B",
+			    "#BFBFBF" )
+		lineageTag: 1a60e339-bc2a-4590-a9ad-4e3e0e547576
+
 	/// tooltip page kc1tip: the hovered card row and its jobs
 	measure 'K1 Tip Title' =
 			VAR lv = SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI1_CARD_LEVEL] )
@@ -2778,6 +2787,36 @@ table 'RENEW CONTRACT TASK'
 			        1
 			    )
 		lineageTag: 6e1bb1dd-518d-447b-a014-909d609fb4b5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// KPI2 zone for the Status Timeline groups: levels 1 to 3 = Down 5%+, 4 to 6 = Little change, 7 to 9 = Up 3%+, No Data = blank
+	column KPI2_ZONE_GROUP =
+			VAR LevelNo = 'RENEW CONTRACT TASK'[KPI2_FINAL_LEVEL_SORT]
+			RETURN
+			    SWITCH ( TRUE (),
+			        LevelNo = 99, BLANK (),
+			        LevelNo <= 3, "▼ Down 5%+",
+			        LevelNo <= 6, "≈ Little change",
+			        "▲ Up 3%+" )
+		lineageTag: 8c16e7cc-c952-43a9-a794-a5f9ae0f876a
+		summarizeBy: none
+		sortByColumn: KPI2_ZONE_GROUP_SORT
+
+		annotation SummarizationSetBy = Automatic
+
+	/// sort number of KPI2_ZONE_GROUP, one number per label (No Data is blank in both columns)
+	column KPI2_ZONE_GROUP_SORT =
+			VAR LevelNo = 'RENEW CONTRACT TASK'[KPI2_FINAL_LEVEL_SORT]
+			RETURN
+			    SWITCH ( TRUE (),
+			        LevelNo = 99, BLANK (),
+			        LevelNo <= 3, 1,
+			        LevelNo <= 6, 2,
+			        3 )
+		formatString: 0
+		lineageTag: 82d485ee-d9a5-47fb-bfa7-2f8127d3a060
 		summarizeBy: none
 
 		annotation SummarizationSetBy = Automatic

@@ -9,7 +9,7 @@
 ## ทางลัด ดูการ์ดสำเร็จรูปก่อน แล้วก็อปไปวาง
 
 1. โหลดไฟล์แม่แบบ KPI1_TEMPLATE (ไฟล์ 5_ไฟล์แม่แบบ_KPI1.zip ในโฟลเดอร์นี้) แตก zip แล้วดับเบิลคลิก `KPI1_TEMPLATE.pbip` (ข้อมูลว่าง ไม่ต้องกด Refresh การ์ดอาจขึ้นว่าง ไม่ใช่ข้อผิดพลาด)
-2. เปิดหน้า **KPI2 final (9 groups)** มีการ์ดใบเดียว ตั้งค่าไว้ครบแล้ว (ตัวกรองวิชวลไม่เอา No Data ด้วย)
+2. เปิดหน้า **KPI2 final (9 groups)** มีการ์ดหนึ่งใบกับ Status Timeline สามสีใต้การ์ด (ขั้น 6) ตั้งค่าไว้ครบแล้ว (ตัวกรองวิชวลของการ์ดไม่เอา No Data ของ Timeline ไม่เอา Blank)
 3. คลิกการ์ด กด Ctrl+C แล้วสลับไปไฟล์จริง สร้างหน้าใหม่ กด Ctrl+V
 4. การ์ดจะใช้ได้เมื่อไฟล์จริงมี **คอลัมน์ 3 ตัวกับ measure 1 ตัวชื่อตรงเป๊ะ** (ขั้น 3 ข้างล่าง) และนำเข้าวิชวล kpiStatusCard 0.2.41.0 แล้ว (โฟลเดอร์ 1_วิชวล) ชื่อไม่ตรงการ์ดจะขึ้นกากบาท
 
@@ -182,6 +182,72 @@ Format > Display: Show summary sentence = Off, Card title = `KPI2 Rental Change 
 5. สุ่มงานหนึ่งงาน คิดมือจากยอดที่ใช้คำนวณ LEASE_AMOUNT_PERCENT_CHANGE (สูตรทั่วไปคือ ((ยอดใหม่ ÷ ยอดเก่า) - 1) x 100 ถ้าคอลัมน์นั้นคิดแบบอื่นให้ใช้สูตรของคอลัมน์นั้น) เทียบกับค่าในคอลัมน์ แล้วดูว่ากลุ่มกับคะแนนตรงตารางในขั้น 1
 
 ถ้าข้อใดไม่ตรง หยุดแล้วส่งภาพหน้าจอให้ตรวจ ห้ามแก้สูตรเอง
+
+## ขั้น 6 Timeline K2 สามสีตามกล่องของการ์ด (ไม่ทำก็ได้ ใช้วิชวล Status Timeline ตัวเดิม ไม่ต้อง import ใหม่)
+
+ทำให้แต่ละช่องของ Timeline ถูกระบายตามกล่องของการ์ด KPI2_FINAL: เขียว = ▼ Down 5%+ , เหลือง = ≈ Little change , แดง = ▲ Up 3%+ (ชุดสีอ่อนเดียวกับ Timeline K1) งานที่ No Data (กลุ่ม 99) ไม่มีสี ซ่อนไว้ ต้องมีคอลัมน์ KPI2_FINAL_LEVEL_SORT จากขั้น 3.1 ก่อน วางตามลำดับนี้ (ตัวหลังอ้างตัวก่อน)
+
+ตรวจแล้วบน Power BI Desktop (18/12/2026) ด้วยข้อมูลทดสอบ 30 แถว: สูตรทั้ง 3 ตัวไม่มี error, ป้ายกับเลขเรียงจับคู่กัน 1 ต่อ 1 (DISTINCTCOUNT ของสองคอลัมน์เท่ากัน), จำนวนงานต่อเดือนต่อกล่องตรงกับที่คิดคนละวิธีครบ 12 ช่อง, Timeline วาดสามสีและไม่มีแถว Blank
+
+### 6.1 คอลัมน์ KPI2_ZONE_GROUP_SORT (เลขเรียงกล่อง)
+
+ใช้เป็น Sort by column ของ KPI2_ZONE_GROUP งาน No Data ได้ค่าว่าง (ว่างทั้งสองคอลัมน์ ป้ายว่างคู่กับเลขว่าง ยังเป็น 1 ป้ายต่อ 1 เลข)
+
+```dax
+KPI2_ZONE_GROUP_SORT =
+VAR LevelNo = 'RENEW CONTRACT TASK'[KPI2_FINAL_LEVEL_SORT]
+RETURN
+    SWITCH ( TRUE (),
+        LevelNo = 99, BLANK (),
+        LevelNo <= 3, 1,
+        LevelNo <= 6, 2,
+        3 )
+```
+
+### 6.2 คอลัมน์ KPI2_ZONE_GROUP แล้วตั้ง Sort by column = KPI2_ZONE_GROUP_SORT
+
+ชื่อกล่อง 3 ค่า ตรงกับหัวกล่องของการ์ด (แถวที่ No Data ได้ค่าว่าง)
+
+```dax
+KPI2_ZONE_GROUP =
+VAR LevelNo = 'RENEW CONTRACT TASK'[KPI2_FINAL_LEVEL_SORT]
+RETURN
+    SWITCH ( TRUE (),
+        LevelNo = 99, BLANK (),
+        LevelNo <= 3, "▼ Down 5%+",
+        LevelNo <= 6, "≈ Little change",
+        "▲ Up 3%+" )
+```
+
+ตั้ง Sort by column: คลิกคอลัมน์ KPI2_ZONE_GROUP > Column tools > Sort by column > KPI2_ZONE_GROUP_SORT (ถ้า error ให้เช็กว่าสองคอลัมน์ขึ้นจำนวน distinct values เท่ากันที่แถบล่างของจอ ต้องเท่ากัน 1 ป้ายต่อ 1 เลข)
+
+### 6.3 measure K2 Zone Color
+
+สีของแต่ละกล่อง ใช้ในช่อง Group color ของ Timeline โซนที่ไม่รู้จักได้สีเทา
+
+```dax
+K2 Zone Color =
+SWITCH ( SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI2_ZONE_GROUP] ),
+    "▼ Down 5%+", "#63BE7B",
+    "≈ Little change", "#FFEB84",
+    "▲ Up 3%+", "#F8696B",
+    "#BFBFBF" )
+```
+
+### 6.4 ช่องของ Timeline (ลากฟิลด์ใส่ 4 ช่อง)
+
+| ช่อง | ใส่ |
+|---|---|
+| Date or month | **ใช้ช่องวันที่เดิมของ Timeline K2 ในไฟล์จริง (K2 Monthly Contract Completion) ไม่ต้องเปลี่ยน** (ในไฟล์แม่แบบใช้คอลัมน์ COMPLETED_MONTH คือวันที่ 1 ของเดือนที่สัญญาเสร็จ เพราะไฟล์แม่แบบไม่มีช่องวันที่เดิมของไฟล์จริง) |
+| Status or group | KPI2_ZONE_GROUP |
+| Value | Jobs (ถ้าของเดิมเป็น Count of SAR_TASK_NO ใช้ต่อได้) |
+| Group color | K2 Zone Color (กดไอคอน fx ของช่อง แล้วเลือก measure) |
+
+**ซ่อน Blank:** ช่องเทาหรือแถว (Blank) = งาน No Data ซ่อนที่ Filters on this visual > KPI2_ZONE_GROUP > Advanced filtering เลือก "is not blank" (หรือ Basic filtering ติ๊ก (Blank) ออก)
+
+เรียงเขียวบนสุดถึงแดงล่างสุดด้วย Sort by column ของ 6.2 ถ้าเรียงไม่ตรง ตรวจว่าวางสูตร 6.1 ก่อนแล้วค่อยตั้ง Sort by
+
+**ข้อควรรู้:** งานที่ยังไม่มีวันเสร็จสัญญา (ช่องเดือนว่าง) ไม่ขึ้นใน Timeline แต่ยังนับในการ์ด ผลรวมใน Timeline จึงอาจน้อยกว่าการ์ด เป็นเรื่องข้อมูลไม่ใช่นับผิด
 
 ## ภาคผนวก คะแนนตามเกณฑ์ KPI2 เดิม (ใช้เมื่อต้องเทียบกับ KPI2 เดิมได้)
 
