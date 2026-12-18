@@ -11,7 +11,7 @@
 1. โหลดไฟล์แม่แบบ KPI1_TEMPLATE (ไฟล์ 5_ไฟล์แม่แบบ_KPI1.zip ในโฟลเดอร์นี้) แตก zip แล้วดับเบิลคลิก `KPI1_TEMPLATE.pbip` (ข้อมูลว่าง ไม่ต้องกด Refresh การ์ดอาจขึ้นว่าง ไม่ใช่ข้อผิดพลาด)
 2. เปิดหน้า **KPI2 final (9 groups)** มีการ์ดหนึ่งใบกับ Status Timeline สามสีใต้การ์ด (ขั้น 6) ตั้งค่าไว้ครบแล้ว (ตัวกรองวิชวลของการ์ดไม่เอา No Data ของ Timeline ไม่เอา Blank)
 3. คลิกการ์ด กด Ctrl+C แล้วสลับไปไฟล์จริง สร้างหน้าใหม่ กด Ctrl+V
-4. การ์ดจะใช้ได้เมื่อไฟล์จริงมี **คอลัมน์ 3 ตัวกับ measure 1 ตัวชื่อตรงเป๊ะ** (ขั้น 3 ข้างล่าง) และนำเข้าวิชวล kpiStatusCard 0.2.44.0 แล้ว (โฟลเดอร์ 1_วิชวล) ชื่อไม่ตรงการ์ดจะขึ้นกากบาท
+4. การ์ดจะใช้ได้เมื่อไฟล์จริงมี **คอลัมน์ 3 ตัวกับ measure 1 ตัวชื่อตรงเป๊ะ** (ขั้น 3 ข้างล่าง) และนำเข้าวิชวล kpiStatusCard 0.2.45.0 แล้ว (โฟลเดอร์ 1_วิชวล) ชื่อไม่ตรงการ์ดจะขึ้นกากบาท
 
 ## ขั้น 1 กติกาคะแนน 9 กลุ่ม
 
@@ -143,7 +143,7 @@ COUNT ( 'RENEW CONTRACT TASK'[SAR_TASK_NO] )
 
 ## ขั้น 4 ค่าตั้งการ์ด (ถ้าไม่ได้ก็อปจากแม่แบบ)
 
-เพิ่มการ์ด KPI (วิชวล Status Card รุ่น 0.2.44.0 ตัวเดียวกับ KPI1) ลากฟิลด์ลงช่อง
+เพิ่มการ์ด KPI (วิชวล Status Card รุ่น 0.2.45.0 ตัวเดียวกับ KPI1) ลากฟิลด์ลงช่อง
 
 | ช่องของการ์ด | ฟิลด์ที่ลาก |
 |---|---|
@@ -161,8 +161,8 @@ Format > Breakdown (พิมพ์เฉพาะข้อความในเ
 | Mode | Amount by level |
 | Bar shape | Colored zones, levels listed under each |
 | Bar colors | Good to bad colors |
-| Zones (text in level names, left to right) | `▼ Down 5%+,≈ Little change,▲ Up 3%+` |
-| Zone captions | เว้นว่าง (หัวกล่องใช้ข้อความ Zones อยู่แล้ว) |
+| Zones (text in level names, left to right) | ไม่ต้องใส่ก็ได้ ถ้าชื่อระดับมีคำหลัง `\|` การ์ดจัดกล่องเองตาม Sort by (ทดสอบบน Desktop 19/12/2026 ว่างกับพิมพ์ครบได้ตัวเลขเท่ากันทุกกล่อง) หรือพิมพ์ `▼ Down 5%+,≈ Little change,▲ Up 3%+` ก็ได้ |
+| Zone captions | เว้นว่าง (หัวกล่องใช้ข้อความหลัง `\|` ของชื่อระดับ หรือข้อความ Zones ถ้าพิมพ์ไว้) |
 | Shade rows light to dark | On |
 | Shade start per zone (dark or light, left to right) | `dark,dark,dark` |
 | Amount mode order | Level list order |
@@ -171,6 +171,8 @@ Format > Breakdown (พิมพ์เฉพาะข้อความในเ
 | Show total note | Off |
 
 Format > Display: Show summary sentence = Off, Card title = `KPI2 Rental Change (Lease)` ขนาดการ์ดกว้างอย่างน้อย 760 (แคบกว่านี้การ์ดตกเป็นแท่งเดียว) สูง 320 ขึ้นไป สีกล่องตามตำแหน่ง ซ้ายเขียว กลางอำพัน ขวาแดง (Format > Status colors)
+
+ขนาดตัวอักษรกับกล่อง: Format > Display มี Text and box size (%) ช่วง 50 ถึง 300 ปรับค่าเดียวขยายทั้งการ์ดตามสัดส่วน (150 คือใหญ่ขึ้นครึ่งเท่า) และ Grow with the visual (Auto) เปิดเป็นค่าเริ่มต้น การ์ดใหญ่ตัวอักษรใหญ่ตามเอง สูงสุด 1.8 เท่า ถ้าอยากได้ขนาดเดิมทุกจุดให้ปิด Auto
 
 ## ขั้น 5 สิ่งที่ต้องเห็นเมื่อเสร็จ
 
