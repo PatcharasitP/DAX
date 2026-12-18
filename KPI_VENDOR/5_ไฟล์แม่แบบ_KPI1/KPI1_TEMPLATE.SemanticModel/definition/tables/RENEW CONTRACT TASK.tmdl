@@ -110,11 +110,11 @@ table 'RENEW CONTRACT TASK'
 			    "#94A3B8" )
 		lineageTag: df2cd010-aa20-5e2b-a9a6-fa1fad5bbadb
 
-	/// tooltip kc1tip: jobs, the label adds the share of the hovered card row ("1,069 (34.7%)")
+	/// tooltip kc1tip: jobs only. The share of the row was dropped: the hovered month filter and the page filters on the same
+	/// table auto-exist, REMOVEFILTERS of the month cannot bring back the dates and vendors it cut (the % came out too high)
 	measure 'K1 Tip Jobs' = [Jobs]
 		lineageTag: eb33ac10-67b5-5549-b360-8f48512adf6a
-
-		formatStringDefinition = VAR p = DIVIDE ( [Jobs], CALCULATE ( [Jobs], REMOVEFILTERS ( 'RENEW CONTRACT TASK'[KPI1_MONTHS], 'RENEW CONTRACT TASK'[KPI1_MONTHS_SORT] ) ) ) RETURN "#,0"" (" & FORMAT ( p, "0.0%" ) & ")"""
+		formatString: #,0
 
 	measure 'K1 Zone Color' =
 			SWITCH ( SELECTEDVALUE ( 'RENEW CONTRACT TASK'[KPI1_ZONE_GROUP] ),
