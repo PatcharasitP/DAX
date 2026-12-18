@@ -1,11 +1,11 @@
 ไฟล์แม่แบบ KPI1 กติกา 3 2 1 (Power BI Project ไม่มีข้อมูล ทุกตารางว่าง)
 
 เปิด: แตก zip แล้วดับเบิลคลิก KPI1_TEMPLATE.pbip
-หน้าแรก kcfallback = การ์ดแบบ Power BI รุ่นเก่า (ช่อง Breakdown by ไม่ขึ้นข้อมูล):
-  Fallback breakdown = KPI1_CARD_LEVEL , Segments per level, column = KPI1_MONTHS , Fallback total = Weighted average by level value
+หน้าแรก kcfallback = การ์ดที่ใส่ฟิลด์ในช่อง Levels (ช่องเดียวใช้ได้ทุกรุ่นของ Power BI):
+  Levels = KPI1_CARD_LEVEL , Segments per level, column = KPI1_MONTHS , Breakdown value = Jobs (การ์ดคิดค่าเฉลี่ยถ่วงด้วย Jobs เอง ไม่ต้องตั้งเรื่องยอดรวม)
   พร้อมปุ่ม ≤ 6M / > 6M และ card ของ Power BI ไว้เทียบตัวเลข
-หน้า kcstl = การ์ดแบบ Power BI รุ่นใหม่ (Breakdown by) , หน้า kc1tip = tooltip
+หน้า kcstl = การ์ดที่ใส่ฟิลด์ในช่อง Levels, matrix (Power BI รุ่นใหม่) , หน้า kc1tip = tooltip
 ใช้ยังไง: สร้างคอลัมน์และ measure ในไฟล์จริงก่อน (ไฟล์ 4_KPI1_กติกา321_สูตรและขั้นตอน.md สร้าง KPI1_CARD_LEVEL_SORT ก่อน KPI1_CARD_LEVEL)
           แล้วค่อยก็อปการ์ดกับปุ่มจากแม่แบบไปวาง (Ctrl+C แล้ว Ctrl+V ข้ามไฟล์) วิชวลผูกกับชื่อคอลัมน์ ชื่อต้องตรงกัน
-ต้องใช้การ์ด kpiStatusCard 0.2.42.0 ขึ้นไป (โฟลเดอร์ 1_วิชวล) รุ่นก่อนหน้ารับ Segments คู่กับ Fallback ไม่ได้
+ต้องใช้การ์ด kpiStatusCard 0.2.43.0 ขึ้นไป (โฟลเดอร์ 1_วิชวล) รุ่นก่อนหน้ามีช่องชื่อเดิม (Fallback breakdown) และต้องตั้ง Fallback total เอง
 ถ้า Power BI Desktop เปิดไฟล์ .pbip ไม่ได้ (รุ่นเก่า) ใช้คู่มือไฟล์ 4 แทน ได้ผลเหมือนกัน

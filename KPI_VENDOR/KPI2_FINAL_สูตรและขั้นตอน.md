@@ -11,7 +11,7 @@
 1. โหลดไฟล์แม่แบบ KPI1_TEMPLATE (ไฟล์ 5_ไฟล์แม่แบบ_KPI1.zip ในโฟลเดอร์นี้) แตก zip แล้วดับเบิลคลิก `KPI1_TEMPLATE.pbip` (ข้อมูลว่าง ไม่ต้องกด Refresh การ์ดอาจขึ้นว่าง ไม่ใช่ข้อผิดพลาด)
 2. เปิดหน้า **KPI2 final (9 groups)** มีการ์ดหนึ่งใบกับ Status Timeline สามสีใต้การ์ด (ขั้น 6) ตั้งค่าไว้ครบแล้ว (ตัวกรองวิชวลของการ์ดไม่เอา No Data ของ Timeline ไม่เอา Blank)
 3. คลิกการ์ด กด Ctrl+C แล้วสลับไปไฟล์จริง สร้างหน้าใหม่ กด Ctrl+V
-4. การ์ดจะใช้ได้เมื่อไฟล์จริงมี **คอลัมน์ 3 ตัวกับ measure 1 ตัวชื่อตรงเป๊ะ** (ขั้น 3 ข้างล่าง) และนำเข้าวิชวล kpiStatusCard 0.2.42.0 แล้ว (โฟลเดอร์ 1_วิชวล) ชื่อไม่ตรงการ์ดจะขึ้นกากบาท
+4. การ์ดจะใช้ได้เมื่อไฟล์จริงมี **คอลัมน์ 3 ตัวกับ measure 1 ตัวชื่อตรงเป๊ะ** (ขั้น 3 ข้างล่าง) และนำเข้าวิชวล kpiStatusCard 0.2.43.0 แล้ว (โฟลเดอร์ 1_วิชวล) ชื่อไม่ตรงการ์ดจะขึ้นกากบาท
 
 ## ขั้น 1 กติกาคะแนน 9 กลุ่ม
 
@@ -143,13 +143,13 @@ COUNT ( 'RENEW CONTRACT TASK'[SAR_TASK_NO] )
 
 ## ขั้น 4 ค่าตั้งการ์ด (ถ้าไม่ได้ก็อปจากแม่แบบ)
 
-เพิ่มการ์ด KPI (วิชวล Status Card รุ่น 0.2.42.0 ตัวเดียวกับ KPI1) ลากฟิลด์ลงช่อง
+เพิ่มการ์ด KPI (วิชวล Status Card รุ่น 0.2.43.0 ตัวเดียวกับ KPI1) ลากฟิลด์ลงช่อง
 
 | ช่องของการ์ด | ฟิลด์ที่ลาก |
 |---|---|
 | Value | measure `Avg KPI2_FINAL` |
 | Breakdown value | measure `Jobs` |
-| Fallback breakdown | คอลัมน์ `KPI2_FINAL_LEVEL` (ถ้า Power BI รุ่นของพี่ช่อง Breakdown by ใช้ได้ จะใช้ช่องนั้นแทนก็ได้ และไม่ต้องตั้ง Fallback total) |
+| Levels | คอลัมน์ `KPI2_FINAL_LEVEL` (ช่องเดียวใช้ได้ทุกรุ่นของ Power BI ไม่ต้องย้ายช่อง ไม่ต้องตั้งเรื่องยอดรวม การ์ดเห็นว่ามี Jobs จึงคิดค่าเฉลี่ยถ่วงด้วย Jobs เอง) |
 
 ไม่ใส่ฟิลด์ในช่อง Segments per level แผง Filters > Filters on this visual > ลาก `KPI2_FINAL_LEVEL` ใส่ > Basic filtering ติ๊กทุกระดับยกเว้น **No Data**
 
@@ -167,9 +167,8 @@ Format > Breakdown (พิมพ์เฉพาะข้อความในเ
 | Shade start per zone (dark or light, left to right) | `dark,dark,dark` |
 | Amount mode order | Level list order |
 | Rating preset | Custom |
-| Rating level names (best first) | `▼ >20% | ▼ Down 5%+,▼ ≤20% | ▼ Down 5%+,▼ ≤10% | ▼ Down 5%+,▼ ≤5% | ≈ Little change,No Change | ≈ Little change,▲ ≤3% | ≈ Little change,▲ ≤5% | ▲ Up 3%+,▲ ≤10% | ▲ Up 3%+,▲ >10% | ▲ Up 3%+` |
-| Fallback total | Weighted average by level value |
-| Show sum-of-levels note | Off |
+| Level names, best first (order and rating) | `▼ >20% | ▼ Down 5%+,▼ ≤20% | ▼ Down 5%+,▼ ≤10% | ▼ Down 5%+,▼ ≤5% | ≈ Little change,No Change | ≈ Little change,▲ ≤3% | ≈ Little change,▲ ≤5% | ▲ Up 3%+,▲ ≤10% | ▲ Up 3%+,▲ >10% | ▲ Up 3%+` |
+| Show total note | Off |
 
 Format > Display: Show summary sentence = Off, Card title = `KPI2 Rental Change (Lease)` ขนาดการ์ดกว้างอย่างน้อย 760 (แคบกว่านี้การ์ดตกเป็นแท่งเดียว) สูง 320 ขึ้นไป สีกล่องตามตำแหน่ง ซ้ายเขียว กลางอำพัน ขวาแดง (Format > Status colors)
 
@@ -177,7 +176,7 @@ Format > Display: Show summary sentence = Off, Card title = `KPI2 Rental Change 
 
 1. สามกล่อง หัวกล่อง ▼ Down 5%+ , ≈ Little change , ▲ Up 3%+ แต่ละกล่องมี 3 แถวสูงเท่ากัน ป้ายในแถวเป็นสัญลักษณ์กับช่วงอย่างเดียว (ไม่มีคำ Green Yellow Red) ไม่มีกล่องเทา
 2. ตัวเลขใหญ่ เท่ากับการ์ด Card ธรรมดาของ Power BI ที่ใส่ `Avg KPI2_FINAL` (Format 0.00) วางหน้าเดียวกัน ใช้ตัวกรองเดียวกัน ตรวจ 4 สภาพ: ไม่กดอะไร, คลิกแถวในกล่องซ้าย (ต้องได้ 3.00), คลิกแถวในกล่องกลาง (ต้องได้ 2.00), คลิกแถวในกล่องขวา (ต้องได้ 1.00)
-3. ตัวเลขใหญ่ต้องอยู่ระหว่าง 1 ถึง 3 ถ้าได้ใหญ่กว่า 3 แปลว่า Fallback total ยังเป็น Sum of levels
+3. ตัวเลขใหญ่ต้องอยู่ระหว่าง 1 ถึง 3 ถ้าได้ใหญ่กว่า 3 แปลว่าช่อง Breakdown value ว่างหรือไม่ได้ใส่ Jobs (การ์ดจึงรวมระดับเป็นผลบวก) ใส่ `Jobs` ในช่อง Breakdown value แล้วจะกลับมาอยู่ระหว่าง 1 ถึง 3
 4. ผลรวมจำนวนงานของสามกล่องเท่ากับ Jobs ของการ์ดธรรมดาที่กรอง `KPI2_FINAL_LEVEL` ไม่เอา No Data
 5. สุ่มงานหนึ่งงาน คิดมือจากยอดที่ใช้คำนวณ LEASE_AMOUNT_PERCENT_CHANGE (สูตรทั่วไปคือ ((ยอดใหม่ ÷ ยอดเก่า) - 1) x 100 ถ้าคอลัมน์นั้นคิดแบบอื่นให้ใช้สูตรของคอลัมน์นั้น) เทียบกับค่าในคอลัมน์ แล้วดูว่ากลุ่มกับคะแนนตรงตารางในขั้น 1
 
